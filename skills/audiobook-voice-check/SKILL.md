@@ -1,13 +1,13 @@
 ---
 name: audiobook-voice-check
-description: Checks recorded narration for the faults that voice models really make before anyone has to listen to all of it - missing, added or wrong words, single sentences that sound tinny or far away, clicks, clipping, dropouts and earlier corrections lost in a retake. Use it after every TTS recording of an audiobook, story or long narration, before mixing or delivery, and whenever a listener reports a click, a dull or "blechern" sentence, a sudden change in sound, or a word that is not in the text.
+description: Checks recorded narration for the faults that voice models really make before anyone has to listen to all of it - missing, added or wrong words, single sentences that sound tinny or far away, endings that rise where they should fall, passages at the wrong pitch, clicks, clipping, dropouts and earlier corrections lost in a retake. Use it after every TTS recording of an audiobook, story or long narration, before mixing or delivery, and whenever a listener reports a click, a dull or "blechern" sentence, a sudden change in sound, or a word that is not in the text.
 ---
 
 # Checking a narration
 
-Two scripts do the listening that machines are good at. What remains is a short list of places for a human ear. A clean report means that none of the known faults was found. It does not mean the reading is good, so never tell the user that a recording "sounds good" because of it.
+Three scripts do the listening that machines are good at. What remains is a short list of places for a human ear. A clean report means that none of the known faults was found. It does not mean the reading is good, so never tell the user that a recording "sounds good" because of it.
 
-Install once: `pip install numpy scipy`, plus `pip install faster-whisper` for the word check.
+Install once: `pip install numpy scipy`, plus `pip install praat-parselmouth` for the pitch check and `pip install faster-whisper` for the word check.
 
 ## 1. Sound
 
@@ -27,6 +27,18 @@ Run the check on single paragraphs or takes. In a long file with music, single b
 
 `muffled` compares the band just below 8 kHz with the band just above it, in windows of 0.6 s. Faults shorter than about half a second can slip through. The default limit of 30 dB fitted recordings at 44.1 kHz. If a whole file is flagged, its sample rate or format probably has no content above 8 kHz at all, and the test says nothing about single sentences.
 
+### One tinny sentence is never the only one
+
+When a listener reports a sentence like this, don't just fix that sentence. In one production a listener heard a single "tinny" line. Measuring it showed the cut at 8 kHz, and a search for the same fault found eight more in the finished recordings that nobody had reported yet.
+
+1. **Measure the reported sentence.** Run `check_audio.py` on its paragraph and confirm the cause. If `muffled` stays silent, try `--muffled-db 20` and compare with a good sentence nearby. It may be a different fault.
+2. **Search everything.** Run the same check over all recordings of the project, including parts that were already approved.
+3. **Record every hit again**, the whole sentence with a lead-in. Name the price first.
+4. **Measure again.** A retake can have the same fault. Replace the old take only when the new one is clean.
+5. **Rebuild** each mix, master and package that contains a replaced sentence, and give the user the list of places.
+
+The same order works for every fault that can be measured: understand one case, then look for its siblings.
+
 ## 2. Wording
 
 ```bash
@@ -41,16 +53,29 @@ It transcribes every `<id>.wav` and lists each difference from the script with i
 
 Use `--transcripts folder/` if you already have transcripts as `<id>.txt`.
 
-## 3. Earlier corrections
+## 3. Pitch and sentence endings
+
+```bash
+python scripts/check_pitch.py paragraphs/*.wav --script story.json
+```
+
+It splits each recording at its pauses and gives two kinds of hints:
+
+- `rising end`: the voice climbs in its last third of a second and does not come down. Right for a yes or no question, wrong for a statement. Lines that end in a colon are the usual culprits.
+- `pitch jump`: a passage sits more than four semitones away from the narrator's usual pitch, for example a stern king who suddenly sounds like another person.
+
+Expect many hints that are fine, because questions rise and characters may sound different. Compare each one with the text and the reading notes, then listen. An ending that stays level instead of rising is not found, so also listen to the last sentence of each paragraph. Run the script on one narrator at a time.
+
+## 4. Earlier corrections
 
 Go through `watch` in the reading script for each new or changed paragraph and check every item. A retake silently loses what was corrected before, and the listener notices.
 
-## 4. By ear, or marked for the user
+## 5. By ear, or marked for the user
 
 Scripts can't judge these. List the places with times:
 
 - stress on the first and on the last word of paragraphs
-- endings of lines before speech: they should not rise
+- endings that stay level where they should fall
 - every name, on its first appearance
 - changes between speech and tag: do they sound like one breath?
 - any place where two takes meet

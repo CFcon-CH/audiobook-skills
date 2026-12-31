@@ -1,34 +1,43 @@
 # Audiobook skills
 
-Four skills that help an AI agent make audiobooks that sound read by a person, not generated. They work with [Claude Code](https://code.claude.com) and other agents that read `SKILL.md` files.
+**Audiobooks that sound read, not generated.**
 
-They come from producing several hours of German audiobook with one listener who corrected every wrong stress, pause and click. The main lesson: **the agent has to understand the story before the voice model speaks.** Once every paragraph had a note on its meaning, mood and pace, the same voice sounded clearly better.
+A voice model can pronounce every word and still miss the story. It stresses the wrong word, lifts its voice where a sentence should come to rest, and reads an answer as if it had never heard the question. These four skills teach an AI agent to do what a good narrator does before opening their mouth: read to the last page, understand, and only then speak.
 
-## Skills
+They grew out of several hours of German audiobook and one very attentive listener. They work with [Claude Code](https://code.claude.com) and other agents that read `SKILL.md` files.
 
-| Skill | What it does |
-| --- | --- |
-| `audiobook-reading-direction` | Reads the whole text for meaning, settles who speaks, and writes a note per paragraph: mood, pace, pauses, the word that carries the sense. |
-| `audiobook-recording` | Turns the notes into text-to-speech jobs: voice, names, directions, price approval, retakes, joining. |
-| `audiobook-voice-check` | Finds tinny sentences, clicks, clipping, dropouts and words that differ from the script. |
-| `audiobook-mix-and-package` | Puts music under the voice, masters, and builds an M4B with chapters and cover. |
+## The four skills
 
-Each one works alone. Together they share one file, the reading script.
+| | Skill | Its part |
+| --- | --- | --- |
+| 1 | [`audiobook-reading-direction`](skills/audiobook-reading-direction/SKILL.md) | **Understand.** Reads the whole story and writes a note for every paragraph: what it means, how it moves, where it breathes. |
+| 2 | [`audiobook-recording`](skills/audiobook-recording/SKILL.md) | **Record.** Turns those notes into jobs for a voice model, with names, directions and a price you approve first. |
+| 3 | [`audiobook-voice-check`](skills/audiobook-voice-check/SKILL.md) | **Listen.** Searches the recording for the faults that voice models really make. |
+| 4 | [`audiobook-mix-and-package`](skills/audiobook-mix-and-package/SKILL.md) | **Finish.** Settles music beneath the voice and binds it all into an audiobook with chapters and cover. |
 
-## What they can do
+Each works alone. Together they pass one file along, the reading script.
 
-- **Understand the text:** The agent reads the whole story first, finds the turning points and settles who speaks. Then it notes pace, stress, meaning and pauses for each paragraph. A script checks that the wording stays unchanged.
-- **Prepare the recording:** Choice of voice, pronunciation of names, delivery directions, a price before every recording and rules for retakes. A tag such as "..., he cried" stays joined to the speech before it.
-- **Check the voice:** Finds tinny sentences, possible clicks, clipping, dropouts and words that differ from the script.
-- **Mix and package:** Starting values for music under a voice and for mastering, plus a finished audiobook file with chapters and cover.
+## What they set right
 
-## What they can't do
+| What you hear | What the skills do about it | Who decides |
+| --- | --- | --- |
+| **The wrong word is stressed** | Ask which question each sentence answers, and mark at most one word that carries it. | The agent's reading, then your ear |
+| **Sentences end in the wrong place** | Say how each kind of sentence should close, and avoid the spellings that make a voice climb. A script points out endings that rise. | Script gives hints, your ear decides |
+| **Lines have lost their context** | Link every passage both ways: back to what it answers, and forward to what it prepares. | The agent's reading, then your ear |
+| **A sentence suddenly sounds tinny** | Measure it. The frequencies above about 8 kHz are missing. Then search everything else for the same fault. | Script finds it |
+| **"..., he cried" sounds glued on** | Keep speech and the words that follow it in one breath and one take. | Script builds the jobs |
+| **Clicks, dropouts, words nobody wrote** | Scan the sound and compare the recording with the text. | Script lists them, your ear confirms |
 
-- **Speak:** You need your own account with a voice provider. The skills send nothing there and spend no credits.
-- **Make music:** They don't compose, and they don't control a DAW or mastering software.
-- **Judge beauty:** Whether a reading is moving or stressed correctly is for a person to hear. Faults shorter than about half a second can also slip through.
-- **Guarantee results everywhere:** The experience comes from German recordings with ElevenLabs Eleven v4, corrected by one listener. Tricks and values may differ for other languages and models.
-- **Clear rights:** Check for yourself that you may use the text and the music, and say that the voice is AI-generated when you share the result.
+One example shows why measuring matters. The listener noticed a single tinny sentence. The search that followed found eight more, in recordings that had seemed finished. All nine were recorded again.
+
+## What they leave to you
+
+- **The voice.** You bring your own account with a voice provider. The skills send nothing there and spend no credits.
+- **The music.** They don't compose, and they don't control a DAW or mastering software. They give starting values for level and loudness.
+- **The last word.** No script knows whether a reading is moving. Very short faults, under about half a second, and endings that merely stay level can also slip through.
+- **The rights.** Make sure that you may use the text and the music, and say that the voice is AI-generated when you share the result.
+
+The experience comes from German recordings with ElevenLabs Eleven v4. The method should travel well. Spelling tricks and numbers may need a new ear in other languages and with other models.
 
 ## Install
 
@@ -47,9 +56,10 @@ Then ask, for example: *"Here is my story. Work out how it should be read and pr
 
 - Python 3.9 or newer. Three of the scripts need nothing else.
 - `check_audio.py`: `pip install numpy scipy`
+- `check_pitch.py`: `pip install numpy praat-parselmouth`
 - `check_words.py`: `pip install faster-whisper`, unless you bring your own transcripts
 - `make_m4b.py`: `ffmpeg`
-- An account with a text-to-speech provider. The skills don't call any provider themselves and never spend credits.
+- An account with a text-to-speech provider
 
 ## Try it
 

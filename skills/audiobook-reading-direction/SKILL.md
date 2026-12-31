@@ -43,8 +43,15 @@ Split each paragraph into parts: narration, speech, verse. Words between two hal
 | --- | --- |
 | `pace` | "calm", "slow", "slightly quicker, then firm". Name a change if there is one. |
 | `stress` | The word that carries the sense, inside its phrase: `only *once* more`. Often empty. |
-| `sense` | What happens here and what the listener should understand or feel. One to three sentences. |
+| `sense` | What happens here, what it refers back to or prepares, and what the listener should understand or feel. One to three sentences. |
 | `watch` | Known traps: a name, an unannounced speaker, an earlier correction. |
+
+**Link every passage in both directions** before you write its note:
+
+- **Backward:** What does this line answer, repeat or contradict? What does the listener already know? A reply takes its weight from the words before it. If someone says "until the rain comes" to a man who has just complained that it never does, "comes" has to land.
+- **Forward:** What does this line prepare? Date stones thrown aside in paragraph 2 are nothing, unless they start the whole story in paragraph 3. Then they need to be light but clear.
+
+Put the link into `sense` in plain words ("answers his complaint from paragraph 6", "returns in the last line"). Voice models see only the text of one job, so a link that isn't written down is lost. When you change a paragraph, check the ones it links to as well.
 
 How to find the stressed word: ask which question the sentence answers, given the sentences before it. "He reached the cup to his **daughter**" answers "to whom?", since the cup is already known. New information and contrast carry the stress, known information does not. If two readings are possible, the context decides, not the grammar.
 

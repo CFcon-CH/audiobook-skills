@@ -81,6 +81,27 @@ class Words(unittest.TestCase):
         self.assertEqual(check.compare(["haustor"], ["haus", "tor"]), [])
 
 
+@unittest.skipUnless(importlib.util.find_spec("numpy"), "needs numpy")
+class Pitch(unittest.TestCase):
+    def ends(self, final):
+        import numpy as np
+        pitch = load("audiobook-voice-check", "check_pitch")
+        speech = np.concatenate([np.full(80, 170.0), np.linspace(140, final, 30)])
+        f0 = np.concatenate([speech, np.zeros(80), np.full(80, 170.0)])
+        level = np.where(f0 > 0, 70.0, 0.0)
+        return pitch, pitch.analyse(level, f0, 0.01, 0.55)
+
+    def test_splits_at_pauses(self):
+        self.assertEqual(len(self.ends(120)[1]), 2)
+
+    def test_rise_and_fall(self):
+        for final, rises in ((165, True), (110, False)):
+            pitch, parts = self.ends(final)
+            _, _, middle, tail, low = parts[0]
+            rising = pitch.semitones(tail, low) > 1 and pitch.semitones(tail, middle) > -2
+            self.assertEqual(rising, rises)
+
+
 class Skills(unittest.TestCase):
     def test_frontmatter(self):
         for path in (ROOT / "skills").glob("*/SKILL.md"):
