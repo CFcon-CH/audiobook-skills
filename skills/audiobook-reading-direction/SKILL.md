@@ -1,6 +1,6 @@
 ---
 name: audiobook-reading-direction
-description: Works out how a text should be read aloud before any voice records it. Reads the whole story for meaning, finds who speaks each line, links each passage to what came before and what it sets up, then writes a reading note per paragraph (mood, pace, pauses, the word that carries the sense). Use it whenever someone wants to narrate, voice or record a story, book, chapter or script with text-to-speech or a human reader, says a TTS reading sounds flat, monotone, glued together or wrongly stressed, or asks where to put emphasis, even if they never say "reading direction".
+description: Works out how a text should be read aloud before any voice records it. Reads the whole story for meaning, reads the punctuation to find who speaks each line and where the voice pauses, rises or rests, links each passage to what came before and what it sets up, then writes a reading note per paragraph (mood, pace, pauses, the word that carries the sense). Use it whenever someone wants to narrate, voice or record a story, book, chapter or script with text-to-speech or a human reader, says a TTS reading sounds flat, monotone, glued together or wrongly stressed, mixes up who is speaking, or asks where to put emphasis, even if they never say "reading direction".
 ---
 
 # Reading direction for audiobooks
@@ -31,11 +31,13 @@ Read to the end before you write a single note. Then answer these questions in a
 - How many levels of telling are there (narrator, a character telling a story, a character inside that story)? Each change of level needs an audible break.
 - What does each character want, and how do they change?
 
-### 3. Settle who speaks
+### 3. Let the punctuation show who speaks
+
+The marks are the author's own reading direction. Quotation marks show where a character begins and ends, a colon announces, a comma after a speech carries on, a semicolon balances two thoughts. Read `references/punctuation.md` before this step, above all for older books, stories inside stories and digitised texts with missing marks.
 
 Go through every quotation and name its speaker. Mark the ones the text leaves open, because a listener cannot see a new line or a quotation mark. For those, plan a short pause and a clear change of attitude.
 
-Split each paragraph into parts: narration, speech, verse. Words between two halves of a speech ("said the king") belong to the narrator, not to the character.
+Split each paragraph into parts: narration, speech, verse. Words between two halves of a speech ("said the king") belong to the narrator, not to the character. If a mark is missing, settle the speaker in `parts` and `speaker` and leave the text alone until the user agrees to a change.
 
 ### 4. Write one note per paragraph
 

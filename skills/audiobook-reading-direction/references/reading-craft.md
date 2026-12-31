@@ -37,6 +37,8 @@ The meaning can override the table. An answer that settles a matter must land on
 
 ## 3. Pauses
 
+`punctuation.md` covers each mark in detail, including who speaks.
+
 - Every punctuation mark should be audible. Listeners described readings without this as "glued together". *(tested)*
 - A pause separates units of meaning and never splits a word group.
 - Pauses after a full sentence let it sink in. Do not scatter them inside short pieces.

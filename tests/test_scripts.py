@@ -23,8 +23,8 @@ def load(skill, name):
 reading = load("audiobook-reading-direction", "check_reading")
 jobs = load("audiobook-recording", "build_jobs")
 check = load("audiobook-voice-check", "check_words")
-EXAMPLE = json.loads((ROOT / "examples/der-letzte-krug.json").read_text(encoding="utf-8"))
-SOURCE = (ROOT / "examples/der-letzte-krug.txt").read_text(encoding="utf-8")
+EXAMPLE = json.loads((ROOT / "examples/the-last-jug.json").read_text(encoding="utf-8"))
+SOURCE = (ROOT / "examples/the-last-jug.txt").read_text(encoding="utf-8")
 
 
 def paragraph(*parts):
@@ -36,13 +36,13 @@ class Reading(unittest.TestCase):
         self.assertEqual(reading.check(EXAMPLE, SOURCE), ([], []))
 
     def test_changed_word_is_found(self):
-        errors, _ = reading.check(EXAMPLE, SOURCE.replace("Brunnen", "Teich", 1))
+        errors, _ = reading.check(EXAMPLE, SOURCE.replace("well", "pond", 1))
         self.assertEqual(len(errors), 1)
-        self.assertIn("teich", errors[0])
+        self.assertIn("pond", errors[0])
 
     def test_faults_in_the_script_are_found(self):
         s = copy.deepcopy(EXAMPLE)
-        s["paragraphs"][1]["reading"]["stress"] = ["seit *acht* Jahren"]
+        s["paragraphs"][1]["reading"]["stress"] = ["for *eight* years"]
         s["paragraphs"][2]["parts"].pop()
         s["paragraphs"][3]["parts"][0]["speaker"] = ""
         errors = " ".join(reading.check(s)[0])
@@ -59,14 +59,14 @@ class Jobs(unittest.TestCase):
                          ['"Go," John said.', "He left."])
 
     def test_interrupted_speech_stays_together(self):
-        self.assertEqual(self.texts(("speech", "A", "»Nein,«"), ("narration", None, "sagte er,"),
-                                    ("speech", "A", "»nie.«")), ["»Nein,« sagte er, »nie.«"])
+        self.assertEqual(self.texts(("speech", "A", "»No,«"), ("narration", None, "he said,"),
+                                    ("speech", "A", "»never.«")), ["»No,« he said, »never.«"])
 
     def test_tag_before_speech_is_separate(self):
-        self.assertEqual(len(self.texts(("narration", None, "Er sprach:"), ("speech", "A", "»Geh!«"))), 2)
+        self.assertEqual(len(self.texts(("narration", None, "He said:"), ("speech", "A", "»Go!«"))), 2)
 
     def test_new_sentence_after_speech_is_separate(self):
-        self.assertEqual(len(self.texts(("speech", "A", "»Geh!«"), ("narration", None, "Sie ging."))), 2)
+        self.assertEqual(len(self.texts(("speech", "A", "»Go!«"), ("narration", None, "She left."))), 2)
 
     def test_names_whole_words_once(self):
         self.assertEqual(jobs.speak("Harun, Harunal, Harun", {"Harun": "Harún", "Harún": "x"}), "Harún, Harunal, Harún")
@@ -82,7 +82,7 @@ class Words(unittest.TestCase):
         self.assertEqual(check.compare(["a", "b"], ["a", "um", "b"]), [(1, [], ["um"], ["a"])])
 
     def test_split_compound_is_ignored(self):
-        self.assertEqual(check.compare(["haustor"], ["haus", "tor"]), [])
+        self.assertEqual(check.compare(["doorway"], ["door", "way"]), [])
 
 
 class Paths(unittest.TestCase):
@@ -100,6 +100,12 @@ class Paths(unittest.TestCase):
                 for bad in ("../1.wav", "a/../../1.wav", root + "-other/1.wav", os.path.abspath(os.sep + "etc")):
                     with self.assertRaises(SystemExit, msg=f"{path.name}: {bad}"):
                         safe(bad, tmp)
+
+    def test_open_quotation_marks(self):
+        for text in ("»Yes«, he said, »gladly.«", "„Yes“, he said.", "“Yes,” he said.", '"Yes," he said.', "It's late."):
+            self.assertFalse(reading.open_quotes(text), text)
+        for text in ("»Yes, he said.", "„Yes, he said.", "“Yes, he said.", '"Yes, he said.'):
+            self.assertTrue(reading.open_quotes(text), text)
 
     def test_id_with_a_path_is_found(self):
         s = copy.deepcopy(EXAMPLE)

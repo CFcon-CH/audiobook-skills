@@ -24,6 +24,14 @@ def words(text):
     return re.findall(r"\w+", text.lower())
 
 
+def open_quotes(text):
+    """True if the quotation marks in the text don't come out even."""
+    n = text.count
+    low = n("\u201e")  # with a low opening mark, the high ones close
+    high = n("\u201c") + n("\u201d") == low if low else n("\u201c") == n("\u201d")
+    return not high or n("\u00bb") != n("\u00ab") or n('"') % 2 == 1
+
+
 def check(script, source=None):
     errors, warnings = [], []
     paragraphs = script.get("paragraphs", [])
@@ -39,6 +47,8 @@ def check(script, source=None):
         if re.search(r"[\\/:]", pid):
             errors.append(f"{pid}: an id becomes a file name and can't contain / \\ or :")
         everything += words(text)
+        if open_quotes(text):
+            warnings.append(f"{pid}: quotation marks don't come out even. Check where the speech starts and ends.")
         parts = p.get("parts", [])
         if not parts:
             errors.append(f"{pid}: no parts")

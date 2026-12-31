@@ -22,6 +22,7 @@ Each works alone. Together they pass one file along, the reading script.
 | What you hear | What the skills do about it | Who decides |
 | --- | --- | --- |
 | **The wrong word is stressed** | Ask which question each sentence answers, and mark at most one word that carries it. | The agent's reading, then your ear |
+| **You can't tell who is speaking** | Read the punctuation. Quotation marks separate character and narrator, down to two words in the middle of a speech. | The agent's reading, script points out marks that don't pair up |
 | **Sentences end in the wrong place** | Say how each kind of sentence should close, and avoid the spellings that make a voice climb. A script points out endings that rise. | Script gives hints, your ear decides |
 | **Lines have lost their context** | Link every passage both ways: back to what it answers, and forward to what it prepares. | The agent's reading, then your ear |
 | **A sentence suddenly sounds tinny** | Measure it. The frequencies above about 8 kHz are missing. Then search everything else for the same fault. | Script finds it |
@@ -32,6 +33,19 @@ Each works alone. Together they pass one file along, the reading script.
 One example shows why measuring matters. The listener noticed a single tinny sentence. The search that followed found eight more, in recordings that had seemed finished. All nine were replaced, sentence by sentence.
 
 And one shows why precision pays. In that production, 59 places across five finished pieces, about 226 minutes in all, were corrected for about 43 credits. That is an example, not a price list.
+
+## They read the punctuation
+
+Punctuation is the author's own reading direction. The skills turn every mark into something you can hear:
+
+- **Quotation marks** show who speaks. In *“I will wait,” said the ferryman, “but only until dark.”* the middle belongs to the narrator, and the ferryman then finishes his own sentence.
+- **A colon before a speech** announces it, so the voice may start afresh. **A comma after it** carries on, so "he said" follows without a break.
+- **Commas and semicolons** are the joints of a long sentence. They show where to breathe and which part finally closes.
+- **Speech inside speech, stories inside stories, verse** each get their own level, with a pause where the level changes.
+- **Two speeches side by side, no name given:** the speaker is worked out from the content and made audible.
+- **Missing marks,** common in digitised old books, are found and settled in the notes. Your text only changes if you agree.
+
+The rules and examples are in [`punctuation.md`](skills/audiobook-reading-direction/references/punctuation.md).
 
 ## What they leave to you
 
@@ -63,17 +77,17 @@ Then ask, for example: *"Here is my story. Work out how it should be read and pr
 - `check_pitch.py`: `pip install numpy praat-parselmouth`
 - `check_words.py`: `pip install faster-whisper`, unless you bring your own transcripts
 - `make_m4b.py`: `ffmpeg`
+- An account with a text-to-speech provider
 
 The scripts only read and write inside the folder you start them from. Start them in your project folder.
-- An account with a text-to-speech provider
 
 ## Try it
 
 `examples/` holds a very short story with its notes:
 
 ```bash
-python skills/audiobook-reading-direction/scripts/check_reading.py examples/der-letzte-krug.json --source examples/der-letzte-krug.txt
-python skills/audiobook-recording/scripts/build_jobs.py examples/der-letzte-krug.json --config examples/voice.json --names examples/names.csv
+python skills/audiobook-reading-direction/scripts/check_reading.py examples/the-last-jug.json --source examples/the-last-jug.txt
+python skills/audiobook-recording/scripts/build_jobs.py examples/the-last-jug.json --config examples/voice.json --names examples/names.csv
 ```
 
 ## Tests

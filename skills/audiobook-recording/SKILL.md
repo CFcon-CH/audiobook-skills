@@ -22,7 +22,7 @@ Collect every name, title and loan word. Decide the stressed syllable from the o
 ```csv
 written;spoken;note
 Harun;Harún;stress on the second syllable
-Wesir;Wesír;stress on the second syllable
+Idris;Idrís;stress on the second syllable
 ```
 
 `written` is the form in the script and `spoken` is what the model gets to see. The story text itself never changes, so a better spelling later means editing one line. Record all names in short sentences as one cheap test and have the user approve it.

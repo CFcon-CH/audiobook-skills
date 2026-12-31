@@ -1,21 +1,21 @@
 {
-  "title": "Der letzte Krug",
-  "language": "de",
+  "title": "The Last Jug",
+  "language": "en",
   "overview": "A potter meets his dead mother and does not notice until the last line. Underneath it is about care that outlasts death. Everything stays quiet. The only peak is the single word in paragraph 3. Planted early: the seven years and the jug.",
   "characters": {
     "Idris": "Friendly, a little tired, thinks it is a joke.",
-    "Frau": "Calm and warm. She knows more than she says and never sounds like a ghost."
+    "Woman": "Calm and warm. She knows more than she says and never sounds like a ghost."
   },
   "paragraphs": [
     {
       "id": "T",
       "section": "1",
       "level": "main",
-      "text": "Der letzte Krug",
+      "text": "The Last Jug",
       "parts": [
         {
           "type": "title",
-          "text": "Der letzte Krug"
+          "text": "The Last Jug"
         }
       ],
       "reading": {
@@ -30,17 +30,17 @@
       "id": "1",
       "section": "1",
       "level": "main",
-      "text": "Am Rande der Stadt stand ein Brunnen, aus dem seit sieben Jahren niemand mehr geschöpft hatte. Der Töpfer Idris kam jeden Abend daran vorüber und grüßte ihn, wie man einen alten Nachbarn grüßt.",
+      "text": "At the edge of the town stood a well from which no one had drawn water for seven years. Idris the potter passed it every evening and greeted it, as one greets an old neighbour.",
       "parts": [
         {
           "type": "narration",
-          "text": "Am Rande der Stadt stand ein Brunnen, aus dem seit sieben Jahren niemand mehr geschöpft hatte. Der Töpfer Idris kam jeden Abend daran vorüber und grüßte ihn, wie man einen alten Nachbarn grüßt."
+          "text": "At the edge of the town stood a well from which no one had drawn water for seven years. Idris the potter passed it every evening and greeted it, as one greets an old neighbour."
         }
       ],
       "reading": {
         "pace": "calm",
         "stress": [
-          "seit *sieben* Jahren"
+          "for *seven* years"
         ],
         "sense": "The seven years return in the last paragraph. Place them lightly but clearly. The greeting is friendly, not strange.",
         "watch": [
@@ -53,34 +53,34 @@
       "id": "2",
       "section": "1",
       "level": "main",
-      "text": "Eines Abends saß eine Frau auf dem Rand des Brunnens und hielt einen leeren Krug auf den Knien. »Was verlangst du für einen Krug, der niemals bricht?«, fragte sie. Idris lachte. »Einen solchen Krug«, erwiderte er, »habe ich noch nie gebrannt.«",
+      "text": "One evening a woman was sitting on the rim of the well, with an empty jug on her knees. “What do you ask for a jug that never breaks?” she asked. Idris laughed. “A jug like that,” he replied, “I have never made.”",
       "parts": [
         {
           "type": "narration",
-          "text": "Eines Abends saß eine Frau auf dem Rand des Brunnens und hielt einen leeren Krug auf den Knien."
+          "text": "One evening a woman was sitting on the rim of the well, with an empty jug on her knees."
         },
         {
           "type": "speech",
-          "speaker": "Frau",
-          "text": "»Was verlangst du für einen Krug, der niemals bricht?«,"
+          "speaker": "Woman",
+          "text": "“What do you ask for a jug that never breaks?”"
         },
         {
           "type": "narration",
-          "text": "fragte sie. Idris lachte."
+          "text": "she asked. Idris laughed."
         },
         {
           "type": "speech",
           "speaker": "Idris",
-          "text": "»Einen solchen Krug«,"
+          "text": "“A jug like that,”"
         },
         {
           "type": "narration",
-          "text": "erwiderte er,"
+          "text": "he replied,"
         },
         {
           "type": "speech",
           "speaker": "Idris",
-          "text": "»habe ich noch nie gebrannt.«"
+          "text": "“I have never made.”"
         }
       ],
       "reading": {
@@ -88,7 +88,8 @@
         "stress": [],
         "sense": "An odd question asked as if it were ordinary. Idris takes it as a joke. The jug on her knees is mentioned in passing, and everything depends on it.",
         "watch": [
-          "the tag 'fragte sie' joins the question without a new start"
+          "the tag 'she asked' joins the question without a new start",
+          "'he replied' belongs to the narrator, then Idris finishes his own sentence"
         ]
       },
       "pause_after": 1.8
@@ -97,27 +98,27 @@
       "id": "3",
       "section": "1",
       "level": "main",
-      "text": "»Doch«, sagte die Frau. »Einen.«",
+      "text": "“You have,” said the woman. “One.”",
       "parts": [
         {
           "type": "speech",
-          "speaker": "Frau",
-          "text": "»Doch«,"
+          "speaker": "Woman",
+          "text": "“You have,”"
         },
         {
           "type": "narration",
-          "text": "sagte die Frau."
+          "text": "said the woman."
         },
         {
           "type": "speech",
-          "speaker": "Frau",
-          "text": "»Einen.«"
+          "speaker": "Woman",
+          "text": "“One.”"
         }
       ],
       "reading": {
         "pace": "slow",
         "stress": [
-          "*Einen*"
+          "*One*"
         ],
         "sense": "The turning point, in one word. Quiet and certain, no threat. Leave silence after it.",
         "watch": [
@@ -130,17 +131,17 @@
       "id": "4",
       "section": "1",
       "level": "main",
-      "text": "Da erkannte Idris den Krug auf ihren Knien. Er hatte ihn vor sieben Jahren für seine Mutter gemacht, und mit ihr war er begraben worden.",
+      "text": "Then Idris knew the jug on her knees. He had made it seven years ago for his mother, and it had been buried with her.",
       "parts": [
         {
           "type": "narration",
-          "text": "Da erkannte Idris den Krug auf ihren Knien. Er hatte ihn vor sieben Jahren für seine Mutter gemacht, und mit ihr war er begraben worden."
+          "text": "Then Idris knew the jug on her knees. He had made it seven years ago for his mother, and it had been buried with her."
         }
       ],
       "reading": {
         "pace": "slow, softer at the end",
         "stress": [
-          "mit *ihr* war er begraben worden"
+          "buried with *her*"
         ],
         "sense": "The explanation makes it eerie. Stay factual, the sentence does the work. A small pause before the last clause.",
         "watch": []

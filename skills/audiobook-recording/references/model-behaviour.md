@@ -30,7 +30,7 @@ Observed with ElevenLabs Eleven v4 in German, over several hours of finished aud
 
 ## Names
 
-- An acute accent moves the stress: `Harún`, `Wesír`. It also lengthens the vowel.
+- An acute accent moves the stress: `Harún`. It also lengthens the vowel.
 - Listen for vowel length as well as stress. In one name, the final `a` at 140 ms sounded wrong and was accepted at about 75 ms.
 - Double vowels (`Saliim`) sounded unnatural.
 - The official guide also allows IPA between slashes, for example `/haˈruːn/`. We did not test this.
