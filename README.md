@@ -103,6 +103,14 @@ python skills/audiobook-recording/scripts/build_jobs.py examples/the-last-jug.js
 python -m unittest discover -s tests -v
 ```
 
+## Inspired by
+
+Before version 1.1.0 we looked at how others solve the work around the reading. Three open projects gave us ideas for the additions. The text and code here are our own.
+
+- [diy-audiobook](https://github.com/mickyyang-1407/diy-audiobook) by Micky Yang measures pace, voice levels and the encoded file, and records again only the lines that changed.
+- [toni-the-bookmaker](https://github.com/kirhgoff/toni-the-bookmaker) prepares scanned books with great care before a voice reads them.
+- [Long-Form-Content-Plugin](https://github.com/danielrosehill/Long-Form-Content-Plugin) by Daniel Rosehill looks for digits, symbols and acronyms in a script before it is recorded.
+
 ## License
 
 Apache-2.0, see [LICENSE](LICENSE). Not affiliated with or endorsed by Anthropic or ElevenLabs.
