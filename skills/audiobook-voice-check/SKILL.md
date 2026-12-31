@@ -33,7 +33,7 @@ When a listener reports a sentence like this, don't just fix that sentence. In o
 
 1. **Measure the reported sentence.** Run `check_audio.py` on its paragraph and confirm the cause. If `muffled` stays silent, try `--muffled-db 20` and compare with a good sentence nearby. It may be a different fault.
 2. **Search everything.** Run the same check over all recordings of the project, including parts that were already approved.
-3. **Record every hit again**, the whole sentence with a lead-in. Name the price first.
+3. **Replace every hit**, only that sentence, with a lead-in. `audiobook-recording` describes how in step 8. Name the price first.
 4. **Measure again.** A retake can have the same fault. Replace the old take only when the new one is clean.
 5. **Rebuild** each mix, master and package that contains a replaced sentence, and give the user the list of places.
 

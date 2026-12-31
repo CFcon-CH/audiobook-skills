@@ -27,8 +27,11 @@ Each works alone. Together they pass one file along, the reading script.
 | **A sentence suddenly sounds tinny** | Measure it. The frequencies above about 8 kHz are missing. Then search everything else for the same fault. | Script finds it |
 | **"..., he cried" sounds glued on** | Keep speech and the words that follow it in one breath and one take. | Script builds the jobs |
 | **Clicks, dropouts, words nobody wrote** | Scan the sound and compare the recording with the text. | Script lists them, your ear confirms |
+| **One bad sentence costs a whole chapter** | Look for a clean older take, otherwise record only that sentence. It goes into its old place, the length stays, and music and chapters don't move. | Script swaps it and proves the rest is untouched |
 
-One example shows why measuring matters. The listener noticed a single tinny sentence. The search that followed found eight more, in recordings that had seemed finished. All nine were recorded again.
+One example shows why measuring matters. The listener noticed a single tinny sentence. The search that followed found eight more, in recordings that had seemed finished. All nine were replaced, sentence by sentence.
+
+And one shows why precision pays. In that production, 59 places across five finished pieces, about 226 minutes in all, were corrected for about 43 credits. That is an example, not a price list.
 
 ## What they leave to you
 
@@ -56,6 +59,7 @@ Then ask, for example: *"Here is my story. Work out how it should be read and pr
 
 - Python 3.9 or newer. Three of the scripts need nothing else.
 - `check_audio.py`: `pip install numpy scipy`
+- `replace_passage.py`: `pip install numpy`
 - `check_pitch.py`: `pip install numpy praat-parselmouth`
 - `check_words.py`: `pip install faster-whisper`, unless you bring your own transcripts
 - `make_m4b.py`: `ffmpeg`

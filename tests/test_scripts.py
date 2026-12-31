@@ -102,6 +102,28 @@ class Pitch(unittest.TestCase):
             self.assertEqual(rising, rises)
 
 
+@unittest.skipUnless(importlib.util.find_spec("numpy"), "needs numpy")
+class Replace(unittest.TestCase):
+    def setUp(self):
+        import numpy as np
+        self.np, self.tool, self.rate = np, load("audiobook-recording", "replace_passage"), 8000
+        tone = lambda s, amp: (np.sin(np.arange(int(s * 8000)) * 0.3) * amp).astype("<i2")[:, None]
+        gap = np.zeros((4000, 1), "<i2")
+        self.old = np.concatenate([tone(1, 9000), gap, tone(1, 9000), gap, tone(1, 9000)])
+        self.tone = tone
+
+    def test_only_the_passage_changes(self):
+        a, b = 10000, 22000
+        out = self.tool.replace(self.old, self.tone(0.8, 3000), a, b, self.rate)
+        self.assertEqual(len(out), len(self.old))
+        self.assertTrue((out[:a] == self.old[:a]).all() and (out[b:] == self.old[b:]).all())
+        self.assertAlmostEqual(self.tool.loudness(out[a:b]), self.tool.loudness(self.old[a:b]), delta=1)
+
+    def test_too_long_is_refused(self):
+        with self.assertRaises(SystemExit):
+            self.tool.replace(self.old, self.tone(3, 3000), 10000, 22000, self.rate)
+
+
 class Skills(unittest.TestCase):
     def test_frontmatter(self):
         for path in (ROOT / "skills").glob("*/SKILL.md"):

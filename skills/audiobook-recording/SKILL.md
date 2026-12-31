@@ -1,6 +1,6 @@
 ---
 name: audiobook-recording
-description: Turns a story with reading notes into text-to-speech recordings that sound like one person reading aloud. Covers choosing a voice, pronunciation of names, delivery directions, grouping text into jobs, price approval, retakes and joining the pieces with the right pauses. Use it whenever someone records an audiobook, story, chapter or long narration with ElevenLabs or another TTS model, or complains about mispronounced names, wrong stress, speech and "he said" sounding like separate takes, a voice that changes between paragraphs, or credits wasted on retakes.
+description: Turns a story with reading notes into text-to-speech recordings that sound like one person reading aloud. Covers choosing a voice, pronunciation of names, delivery directions, grouping text into jobs, price approval, replacing single sentences without recording everything again, and joining the pieces with the right pauses. Use it whenever someone records an audiobook, story, chapter or long narration with ElevenLabs or another TTS model, or complains about mispronounced names, wrong stress, speech and "he said" sounding like separate takes, a voice that changes between paragraphs, or wants to fix one sentence without spending credits on the whole chapter.
 ---
 
 # Recording an audiobook with a voice model
@@ -74,13 +74,26 @@ Record the sample chosen in the reading notes. After approval, record section by
 python scripts/join_paragraphs.py story.json --audio paragraphs/ --out voice.wav --timeline timeline.csv
 ```
 
-### 8. Corrections
+### 8. Corrections: replace the sentence, not the chapter
 
-- Send the user only the affected place: a few seconds before and after the change.
-- Re-record the whole sentence. Single words copied from another take were heard as cut together.
-- Give the model the sentence before as context, then cut it off.
-- Add every accepted correction to `watch` in the reading script. **A new recording of a paragraph loses all earlier corrections in it**, so check each one again before delivery.
-- Keep old versions. Give replacements a new version number.
+Recording a whole paragraph again costs more and risks everything in it that was already right. Replace only what is wrong:
+
+1. **Look in the archive first.** An older take of the same sentence may be clean, and it costs nothing. Use it only as a whole sentence, from the same voice, and check that it contains all later corrections.
+2. **Otherwise record one whole sentence again.** Never single words: patched words were heard as cut together. Speech and its tag count as one sentence. Give the model the sentence before as context, then cut it off.
+3. **Collect** several corrections with the same direction into one job, separated by blank lines. Name the price first.
+4. **Put it in its place:**
+
+   ```bash
+   python scripts/replace_passage.py voice.wav sentence.wav --start 312.40 --end 316.95 --out voice_v2.wav
+   ```
+
+   Start and end lie in the pauses around the old sentence. The script matches the loudness, keeps the total length and confirms that everything outside is identical. So music, chapter marks and all other places stay where they are. If the new sentence is too long for its slot, include more of the pause or record it again.
+5. **Check the place** with `audiobook-voice-check` and send the user only those few seconds, old and new.
+6. **Mix, master and package again** once, after the last correction, not after each one.
+
+Add every accepted correction to `watch` in the reading script. **A new recording loses all earlier corrections in it**, so check each one again before delivery. Keep old versions and give replacements a new version number.
+
+For scale: in one production, 59 places in five finished pieces, about 226 minutes in total, were replaced for about 43 credits, where one of those pieces alone had cost several times as much to record. Your price depends on your provider.
 
 ## Done when
 
