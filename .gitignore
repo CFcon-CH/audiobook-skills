@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+jobs.json
+*.wav
+*.mp3
+*.m4b

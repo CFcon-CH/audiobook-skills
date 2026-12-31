@@ -1,0 +1,60 @@
+---
+name: audiobook-voice-check
+description: Checks recorded narration for the faults that voice models really make before anyone has to listen to all of it - missing, added or wrong words, single sentences that sound tinny or far away, clicks, clipping, dropouts and earlier corrections lost in a retake. Use it after every TTS recording of an audiobook, story or long narration, before mixing or delivery, and whenever a listener reports a click, a dull or "blechern" sentence, a sudden change in sound, or a word that is not in the text.
+---
+
+# Checking a narration
+
+Two scripts do the listening that machines are good at. What remains is a short list of places for a human ear. A clean report means that none of the known faults was found. It does not mean the reading is good, so never tell the user that a recording "sounds good" because of it.
+
+Install once: `pip install numpy scipy`, plus `pip install faster-whisper` for the word check.
+
+## 1. Sound
+
+```bash
+python scripts/check_audio.py paragraphs/*.wav
+```
+
+| Finding | Meaning | What to do |
+| --- | --- | --- |
+| `muffled` | High frequencies are cut off hard at about 8 kHz. The sentence sounds tinny, flat or further away. | Record it again with a short lead-in sentence. Equalising was tried and rejected by the listener. |
+| `click` | A possible click: a hard spike that stops at once, often between "ch" and t or d. The three strongest per file are listed, some are ordinary consonants. | Listen to it. If it bothers, soften it over about 3 ms, only above 1.5 kHz, or record again. |
+| `clipping` | The level hits the maximum. | Go back to the original take and lower the level. |
+| `dropout` | Digital silence in the middle of speech. | Check the cut. |
+| `long pause` | More than 3 s of silence inside a paragraph. | Often intended. Compare with the notes. |
+
+Run the check on single paragraphs or takes. In a long file with music, single bad sentences disappear.
+
+`muffled` compares the band just below 8 kHz with the band just above it, in windows of 0.6 s. Faults shorter than about half a second can slip through. The default limit of 30 dB fitted recordings at 44.1 kHz. If a whole file is flagged, its sample rate or format probably has no content above 8 kHz at all, and the test says nothing about single sentences.
+
+## 2. Wording
+
+```bash
+python scripts/check_words.py story.json --audio paragraphs/ --language de
+```
+
+It transcribes every `<id>.wav` and lists each difference from the script with its time. Many of them are errors of the recogniser: names, old words, compound words. Judge each one:
+
+1. Is it a name or an old form? Probably a false alarm. Listen once, then ignore it.
+2. Is a short word added or missing ("um", "yes", "not")? Take it seriously. Voice models do add words.
+3. Unclear? Transcribe a tight excerpt of the place again with a larger model.
+
+Use `--transcripts folder/` if you already have transcripts as `<id>.txt`.
+
+## 3. Earlier corrections
+
+Go through `watch` in the reading script for each new or changed paragraph and check every item. A retake silently loses what was corrected before, and the listener notices.
+
+## 4. By ear, or marked for the user
+
+Scripts can't judge these. List the places with times:
+
+- stress on the first and on the last word of paragraphs
+- endings of lines before speech: they should not rise
+- every name, on its first appearance
+- changes between speech and tag: do they sound like one breath?
+- any place where two takes meet
+
+## Report
+
+Tell the user what was checked, how many findings remain and where they are, and what was not checked. Give times in the file they will listen to.

@@ -1,0 +1,16 @@
+{
+  "narration": "calm, warm, storytelling",
+  "verse": "calm, slow, lyrical",
+  "speakers": {
+    "Idris": "calm, warm, amused, storytelling",
+    "Frau": "calm, soft, quiet, storytelling"
+  },
+  "paragraphs": {
+    "4": "slow, calm, soft, storytelling"
+  },
+  "max_chars": 1700,
+  "price": {
+    "per_chars": 50,
+    "credits": 0.23
+  }
+}

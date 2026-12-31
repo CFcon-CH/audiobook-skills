@@ -1,0 +1,100 @@
+import copy
+import importlib.util
+import json
+import pathlib
+import re
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def load(skill, name):
+    path = ROOT / "skills" / skill / "scripts" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+reading = load("audiobook-reading-direction", "check_reading")
+jobs = load("audiobook-recording", "build_jobs")
+check = load("audiobook-voice-check", "check_words")
+EXAMPLE = json.loads((ROOT / "examples/der-letzte-krug.json").read_text(encoding="utf-8"))
+SOURCE = (ROOT / "examples/der-letzte-krug.txt").read_text(encoding="utf-8")
+
+
+def paragraph(*parts):
+    return {"id": "1", "parts": [dict(type=t, speaker=s, text=x) for t, s, x in parts]}
+
+
+class Reading(unittest.TestCase):
+    def test_example_is_valid(self):
+        self.assertEqual(reading.check(EXAMPLE, SOURCE), ([], []))
+
+    def test_changed_word_is_found(self):
+        errors, _ = reading.check(EXAMPLE, SOURCE.replace("Brunnen", "Teich", 1))
+        self.assertEqual(len(errors), 1)
+        self.assertIn("teich", errors[0])
+
+    def test_faults_in_the_script_are_found(self):
+        s = copy.deepcopy(EXAMPLE)
+        s["paragraphs"][1]["reading"]["stress"] = ["seit *acht* Jahren"]
+        s["paragraphs"][2]["parts"].pop()
+        s["paragraphs"][3]["parts"][0]["speaker"] = ""
+        errors = " ".join(reading.check(s)[0])
+        for text in ("stress phrase", "do not add up", "without a speaker"):
+            self.assertIn(text, errors)
+
+
+class Jobs(unittest.TestCase):
+    def texts(self, *parts):
+        return [u["text"] for u in jobs.pieces(paragraph(*parts))]
+
+    def test_tag_after_speech_stays_with_it(self):
+        self.assertEqual(self.texts(("speech", "A", '"Go," '), ("narration", None, "John said. He left.")),
+                         ['"Go," John said.', "He left."])
+
+    def test_interrupted_speech_stays_together(self):
+        self.assertEqual(self.texts(("speech", "A", "»Nein,«"), ("narration", None, "sagte er,"),
+                                    ("speech", "A", "»nie.«")), ["»Nein,« sagte er, »nie.«"])
+
+    def test_tag_before_speech_is_separate(self):
+        self.assertEqual(len(self.texts(("narration", None, "Er sprach:"), ("speech", "A", "»Geh!«"))), 2)
+
+    def test_new_sentence_after_speech_is_separate(self):
+        self.assertEqual(len(self.texts(("speech", "A", "»Geh!«"), ("narration", None, "Sie ging."))), 2)
+
+    def test_names_whole_words_once(self):
+        self.assertEqual(jobs.speak("Harun, Harunal, Harun", {"Harun": "Harún", "Harún": "x"}), "Harún, Harunal, Harún")
+
+    def test_every_word_is_recorded(self):
+        built = jobs.build(EXAMPLE, {"narration": "calm"}, {})
+        got = sorted(reading.words(" ".join(p["text"] for j in built for p in j["pieces"])))
+        self.assertEqual(got, sorted(reading.words(SOURCE)))
+
+
+class Words(unittest.TestCase):
+    def test_added_word(self):
+        self.assertEqual(check.compare(["a", "b"], ["a", "um", "b"]), [(1, [], ["um"], ["a"])])
+
+    def test_split_compound_is_ignored(self):
+        self.assertEqual(check.compare(["haustor"], ["haus", "tor"]), [])
+
+
+class Skills(unittest.TestCase):
+    def test_frontmatter(self):
+        for path in (ROOT / "skills").glob("*/SKILL.md"):
+            head = path.read_text(encoding="utf-8").split("---")[1]
+            self.assertIn(f"name: {path.parent.name}\n", head)
+            description = re.search(r"description: (.+)", head)[1]
+            self.assertLessEqual(len(description), 1024, path)
+            self.assertNotIn(": ", description, path)
+
+    def test_mentioned_files_exist(self):
+        for path in (ROOT / "skills").glob("*/SKILL.md"):
+            for name in re.findall(r"(?:scripts|references)/[\w-]+\.(?:py|md)", path.read_text(encoding="utf-8")):
+                self.assertTrue((path.parent / name).exists(), f"{path}: {name}")
+
+
+if __name__ == "__main__":
+    unittest.main()

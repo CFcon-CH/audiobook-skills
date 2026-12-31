@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Make an M4B audiobook with chapters and cover. Needs ffmpeg and ffprobe."""
+import argparse
+import csv
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+
+def esc(text):
+    """Escape for the ffmpeg metadata format."""
+    for c in "\\=;#\n":
+        text = text.replace(c, "\\" + c)
+    return text
+
+
+def probe(path, *what):
+    r = subprocess.run(["ffprobe", "-v", "error", *what, "-of", "json", path],
+                       capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)
+
+
+def read_chapters(path, length):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rows = [(float(r["start_s"].replace(",", ".")), r["title"].strip()) for r in csv.DictReader(f, delimiter=";")]
+    if not rows:
+        sys.exit("The chapter list is empty.")
+    starts = [r[0] for r in rows]
+    if starts != sorted(set(starts)) or starts[0] < 0 or starts[-1] >= length:
+        sys.exit("Chapter times must rise and lie inside the audio.")
+    if starts[0] > 0:
+        rows[0] = (0.0, rows[0][1])
+        print("note: first chapter moved to 0:00")
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("audio")
+    ap.add_argument("--chapters", required=True, help="CSV with columns start_s;title")
+    ap.add_argument("--title", required=True)
+    ap.add_argument("--author", default="")
+    ap.add_argument("--narrator", default="")
+    ap.add_argument("--cover", help="JPEG")
+    ap.add_argument("--bitrate", default="192k")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    length = float(probe(a.audio, "-show_entries", "format=duration")["format"]["duration"])
+    chapters = read_chapters(a.chapters, length)
+    meta = [";FFMETADATA1", f"title={esc(a.title)}", f"album={esc(a.title)}", "genre=Audiobook", "media_type=2"]
+    if a.author:
+        meta += [f"artist={esc(a.author)}", f"album_artist={esc(a.author)}"]
+    if a.narrator:
+        meta.append(f"composer={esc(a.narrator)}")
+    ends = [c[0] for c in chapters[1:]] + [length]
+    for (start, title), end in zip(chapters, ends):
+        meta += ["[CHAPTER]", "TIMEBASE=1/1000", f"START={round(start * 1000)}", f"END={round(end * 1000)}",
+                 f"title={esc(title)}"]
+    with tempfile.TemporaryDirectory() as tmp:
+        info = os.path.join(tmp, "meta.txt")
+        with open(info, "w", encoding="utf-8") as f:
+            f.write("\n".join(meta) + "\n")
+        cmd = ["ffmpeg", "-v", "error", "-y", "-nostdin", "-i", a.audio, "-i", info]
+        if a.cover:
+            cmd += ["-i", a.cover]
+        cmd += ["-map", "0:a"]
+        if a.cover:
+            cmd += ["-map", "2:v", "-c:v", "copy", "-disposition:v", "attached_pic"]
+        cmd += ["-map_metadata", "1", "-map_chapters", "1", "-c:a", "aac", "-b:a", a.bitrate,
+                "-movflags", "+faststart", "-f", "mp4", a.out]
+        subprocess.run(cmd, check=True)
+    result = probe(a.out, "-show_chapters", "-show_entries", "format=duration")
+    got = float(result["format"]["duration"])
+    if len(result["chapters"]) != len(chapters) or abs(got - length) > 0.5:
+        sys.exit(f"Check failed: {len(result['chapters'])} chapters, {got:.1f} s instead of {length:.1f} s")
+    print(f"{a.out}: {got / 60:.1f} min, {len(chapters)} chapters")
+
+
+if __name__ == "__main__":
+    main()

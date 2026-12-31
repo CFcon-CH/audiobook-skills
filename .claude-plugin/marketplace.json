@@ -1,0 +1,14 @@
+{
+  "name": "cfcon-audiobook",
+  "description": "Skills for making audiobooks",
+  "owner": {
+    "name": "CFcon"
+  },
+  "plugins": [
+    {
+      "name": "audiobook-skills",
+      "source": "./",
+      "description": "Four skills for making audiobooks with AI voices: reading direction, recording, voice check, mix and packaging."
+    }
+  ]
+}
