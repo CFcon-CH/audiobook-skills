@@ -47,6 +47,8 @@ The timeline from `audiobook-recording` gives the paragraph starts. Add the leng
 python scripts/make_m4b.py master.wav --chapters chapters.csv --title "The Well" --author "Author" --narrator "Narrator" --cover cover.jpg --out "The Well.m4b"
 ```
 
+Run the scripts from the folder that holds the project, and call them by their full path. They only read and write inside that folder, so that a wrong path or paragraph id can't touch anything else.
+
 It needs `ffmpeg` and `ffprobe`. The script leaves the level alone and checks afterwards that length and chapters are right. Use a square JPEG as the cover.
 
 For players that don't know M4B, also make an MP3:

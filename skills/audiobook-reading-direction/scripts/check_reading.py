@@ -3,10 +3,20 @@
 import argparse
 import difflib
 import json
+import os
 import re
 import sys
 
 TYPES = {"title", "narration", "speech", "verse"}
+
+
+def safe_path(path, base="."):
+    """Absolute path inside base. Anything that leads out of it is refused, links included."""
+    root = os.path.realpath(base)
+    full = os.path.realpath(os.path.join(root, path))
+    if full != root and not full.startswith(os.path.join(root, "")):
+        sys.exit(f"{path} is outside {root}. Run this from the folder that holds your project.")
+    return full
 
 
 def words(text):
@@ -26,6 +36,8 @@ def check(script, source=None):
         if pid in seen:
             errors.append(f"{pid}: this id is used twice")
         seen.add(pid)
+        if re.search(r"[\\/:]", pid):
+            errors.append(f"{pid}: an id becomes a file name and can't contain / \\ or :")
         everything += words(text)
         parts = p.get("parts", [])
         if not parts:
@@ -87,11 +99,11 @@ def main():
     ap.add_argument("--source", help="original text, to prove that no word changed")
     ap.add_argument("--markdown", help="write readable notes to this file")
     a = ap.parse_args()
-    with open(a.script, encoding="utf-8-sig") as f:
+    with open(safe_path(a.script), encoding="utf-8-sig") as f:
         script = json.load(f)
     source = None
     if a.source:
-        with open(a.source, encoding="utf-8-sig") as f:
+        with open(safe_path(a.source), encoding="utf-8-sig") as f:
             source = f.read()
     errors, warnings = check(script, source)
     for w in warnings:
@@ -99,7 +111,7 @@ def main():
     for e in errors:
         print("ERROR:", e)
     if a.markdown:
-        with open(a.markdown, "w", encoding="utf-8") as f:
+        with open(safe_path(a.markdown), "w", encoding="utf-8") as f:
             f.write(markdown(script))
         print("Notes written to", a.markdown)
     print(f"{len(script.get('paragraphs', []))} paragraphs, {len(errors)} errors, {len(warnings)} notes"

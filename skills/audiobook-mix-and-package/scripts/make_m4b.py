@@ -4,9 +4,19 @@ import argparse
 import csv
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
+
+
+def safe_path(path, base="."):
+    """Absolute path inside base. Anything that leads out of it is refused, links included."""
+    root = os.path.realpath(base)
+    full = os.path.realpath(os.path.join(root, path))
+    if full != root and not full.startswith(os.path.join(root, "")):
+        sys.exit(f"{path} is outside {root}. Run this from the folder that holds your project.")
+    return full
 
 
 def esc(text):
@@ -47,6 +57,11 @@ def main():
     ap.add_argument("--bitrate", default="192k")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    if not re.fullmatch(r"[0-9]{1,6}k?", a.bitrate):
+        ap.error("--bitrate must look like 192k")
+    # absolute paths, so that ffmpeg can't take a file name for an option
+    a.audio, a.chapters, a.out = safe_path(a.audio), safe_path(a.chapters), safe_path(a.out)
+    a.cover = safe_path(a.cover) if a.cover else None
     length = float(probe(a.audio, "-show_entries", "format=duration")["format"]["duration"])
     chapters = read_chapters(a.chapters, length)
     meta = [";FFMETADATA1", f"title={esc(a.title)}", f"album={esc(a.title)}", "genre=Audiobook", "media_type=2"]

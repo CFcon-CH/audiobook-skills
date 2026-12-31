@@ -63,6 +63,8 @@ Then ask, for example: *"Here is my story. Work out how it should be read and pr
 - `check_pitch.py`: `pip install numpy praat-parselmouth`
 - `check_words.py`: `pip install faster-whisper`, unless you bring your own transcripts
 - `make_m4b.py`: `ffmpeg`
+
+The scripts only read and write inside the folder you start them from. Start them in your project folder.
 - An account with a text-to-speech provider
 
 ## Try it

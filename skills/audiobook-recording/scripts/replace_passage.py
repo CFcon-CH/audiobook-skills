@@ -5,10 +5,20 @@ Needs numpy. Both files must be 16-bit WAV with the same sample rate and channel
 Give start and end inside the silences around the old sentence.
 """
 import argparse
+import os
 import sys
 import wave
 
 import numpy as np
+
+
+def safe_path(path, base="."):
+    """Absolute path inside base. Anything that leads out of it is refused, links included."""
+    root = os.path.realpath(base)
+    full = os.path.realpath(os.path.join(root, path))
+    if full != root and not full.startswith(os.path.join(root, "")):
+        sys.exit(f"{path} is outside {root}. Run this from the folder that holds your project.")
+    return full
 
 
 def read(path):
@@ -31,7 +41,7 @@ def loudness(x):
 def trim(x, rate, keep=0.05):
     """Remove silence at both ends, but keep a little air."""
     level = np.abs(x).max(1)
-    on = np.where(level > max(level.max() * 0.01, 1))[0]
+    on = np.nonzero(level > max(level.max() * 0.01, 1))[0]
     if not len(on):
         sys.exit("The new recording is silent.")
     k = int(keep * rate)
@@ -71,6 +81,7 @@ def main():
     ap.add_argument("--out", required=True, help="a new file, the old one is kept")
     ap.add_argument("--keep-level", action="store_true", help="don't match the loudness of the old sentence")
     a = ap.parse_args()
+    a.track, a.sentence, a.out = safe_path(a.track), safe_path(a.sentence), safe_path(a.out)
     if a.out in (a.track, a.sentence):
         sys.exit("Choose a new name for the result, so that the old version stays.")
     old, rate = read(a.track)

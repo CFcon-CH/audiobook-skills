@@ -11,12 +11,21 @@ import sys
 import numpy as np
 
 
+def safe_path(path, base="."):
+    """Absolute path inside base. Anything that leads out of it is refused, links included."""
+    root = os.path.realpath(base)
+    full = os.path.realpath(os.path.join(root, path))
+    if full != root and not full.startswith(os.path.join(root, "")):
+        sys.exit(f"{path} is outside {root}. Run this from the folder that holds your project.")
+    return full
+
+
 def stretches(level, step, pause):
     """Split at silences of at least `pause` seconds. Returns (start, end) in frames."""
-    on = np.where(level > level.max() - 35)[0]
+    on = np.nonzero(level > level.max() - 35)[0]
     if not len(on):
         return []
-    cuts = np.where(np.diff(on) * step >= pause)[0]
+    cuts = np.nonzero(np.diff(on) * step >= pause)[0]
     starts = np.concatenate([[on[0]], on[cuts + 1]])
     ends = np.concatenate([on[cuts], [on[-1]]])
     return list(zip(starts, ends + 1))
@@ -64,9 +73,9 @@ def main():
     a = ap.parse_args()
     questions = set()
     if a.script:
-        with open(a.script, encoding="utf-8-sig") as f:
+        with open(safe_path(a.script), encoding="utf-8-sig") as f:
             questions = {str(p["id"]) for p in json.load(f)["paragraphs"] if "?" in p["text"]}
-    data = {f: measure(f, a.pause) for f in a.files}
+    data = {f: measure(safe_path(f), a.pause) for f in a.files}
     every = [x for v in data.values() for x in v]
     if not every:
         sys.exit("No voiced speech found.")

@@ -67,6 +67,8 @@ Save the result as a reading script (format below) and run:
 python scripts/check_reading.py story.json --source original.txt --markdown story-notes.md
 ```
 
+Run the scripts from the folder that holds the project, and call them by their full path. They only read and write inside that folder, so that a wrong path or paragraph id can't touch anything else.
+
 It confirms that the wording still matches the source, that parts add up to their paragraph, that every paragraph has a note and that every stress phrase really occurs in the text. It also writes a readable version for the user.
 
 Then check by eye:

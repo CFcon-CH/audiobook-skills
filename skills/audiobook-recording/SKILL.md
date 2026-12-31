@@ -50,6 +50,8 @@ A direction is a short list of attitudes for the model, such as `calm, warm, sto
 python scripts/build_jobs.py story.json --config voice.json --names names.csv --out jobs.json
 ```
 
+Run the scripts from the folder that holds the project, and call them by their full path. They only read and write inside that folder, so that a wrong path or paragraph id can't touch anything else.
+
 The script groups pieces with the same direction inside a section into one job, because one long take sounds more even than many short ones. It keeps speech and a following tag ("...", he cried) in one piece. Recorded separately, the tag starts afresh and the seam is audible.
 
 Before you send anything, go through `jobs.json` and compare it with the notes. For stressed words and traps in `watch`, adjust the `text` of the piece by hand where the model needs help.

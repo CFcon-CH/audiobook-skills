@@ -4,14 +4,24 @@ import argparse
 import csv
 import json
 import math
+import os
 import re
 import sys
 
 QUOTES = "\"'»«›‹„“”‚‘’ "
 
 
+def safe_path(path, base="."):
+    """Absolute path inside base. Anything that leads out of it is refused, links included."""
+    root = os.path.realpath(base)
+    full = os.path.realpath(os.path.join(root, path))
+    if full != root and not full.startswith(os.path.join(root, "")):
+        sys.exit(f"{path} is outside {root}. Run this from the folder that holds your project.")
+    return full
+
+
 def load_names(path):
-    with open(path, encoding="utf-8-sig", newline="") as f:
+    with open(safe_path(path), encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f, delimiter=";"))
     return {r["written"].strip(): r["spoken"].strip() for r in rows if r.get("written") and r.get("spoken")}
 
@@ -108,12 +118,12 @@ def main():
     ap.add_argument("--names", help="CSV with columns written;spoken")
     ap.add_argument("--out", default="jobs.json")
     a = ap.parse_args()
-    with open(a.script, encoding="utf-8-sig") as f:
+    with open(safe_path(a.script), encoding="utf-8-sig") as f:
         script = json.load(f)
-    with open(a.config, encoding="utf-8-sig") as f:
+    with open(safe_path(a.config), encoding="utf-8-sig") as f:
         cfg = json.load(f)
     jobs = build(script, cfg, load_names(a.names) if a.names else {})
-    with open(a.out, "w", encoding="utf-8") as f:
+    with open(safe_path(a.out), "w", encoding="utf-8") as f:
         json.dump(jobs, f, ensure_ascii=False, indent=1)
     limit = cfg.get("max_chars", 1700)
     known = set(cfg.get("speakers", {}))

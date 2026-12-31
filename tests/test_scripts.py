@@ -1,8 +1,12 @@
 import copy
 import importlib.util
 import json
+import os
 import pathlib
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -79,6 +83,41 @@ class Words(unittest.TestCase):
 
     def test_split_compound_is_ignored(self):
         self.assertEqual(check.compare(["haustor"], ["haus", "tor"]), [])
+
+
+class Paths(unittest.TestCase):
+    def test_every_script_stays_in_its_folder(self):
+        for path in (ROOT / "skills").glob("*/scripts/*.py"):
+            text = path.read_text(encoding="utf-8")
+            helper = text[text.index("def safe_path"):].split("\n\n\n")[0]
+            scope = {"os": os, "sys": sys}
+            exec(helper, scope)
+            safe = scope["safe_path"]
+            with tempfile.TemporaryDirectory() as tmp:
+                root = os.path.realpath(tmp)
+                self.assertEqual(safe("a/1.wav", tmp), os.path.join(root, "a", "1.wav"))
+                self.assertEqual(safe("-y.wav", tmp), os.path.join(root, "-y.wav"))
+                for bad in ("../1.wav", "a/../../1.wav", root + "-other/1.wav", os.path.abspath(os.sep + "etc")):
+                    with self.assertRaises(SystemExit, msg=f"{path.name}: {bad}"):
+                        safe(bad, tmp)
+
+    def test_id_with_a_path_is_found(self):
+        s = copy.deepcopy(EXAMPLE)
+        s["paragraphs"][0]["id"] = "../secret"
+        self.assertIn("can't contain", " ".join(reading.check(s)[0]))
+
+    def test_id_cannot_leave_the_audio_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkdir(os.path.join(tmp, "texts"))
+            for name, text in (("secret.txt", "private"),
+                               ("s.json", '{"paragraphs": [{"id": "../secret", "text": "x"}]}')):
+                pathlib.Path(tmp, name).write_text(text, encoding="utf-8")
+            for skill, tool, extra in (("audiobook-voice-check", "check_words", ["--transcripts", "texts"]),
+                                       ("audiobook-recording", "join_paragraphs", ["--audio", "texts", "--out", "o.wav"])):
+                r = subprocess.run([sys.executable, str(ROOT / "skills" / skill / "scripts" / f"{tool}.py"), "s.json",
+                                    *extra], cwd=tmp, capture_output=True, text=True)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn("is outside", r.stderr)
 
 
 @unittest.skipUnless(importlib.util.find_spec("numpy"), "needs numpy")

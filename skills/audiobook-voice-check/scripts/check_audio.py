@@ -4,11 +4,21 @@
 Needs numpy and scipy. Reads 16-bit PCM WAV. The first channel is checked.
 """
 import argparse
+import os
 import sys
 import wave
 
 import numpy as np
 from scipy.signal import butter, find_peaks, sosfiltfilt
+
+
+def safe_path(path, base="."):
+    """Absolute path inside base. Anything that leads out of it is refused, links included."""
+    root = os.path.realpath(base)
+    full = os.path.realpath(os.path.join(root, path))
+    if full != root and not full.startswith(os.path.join(root, "")):
+        sys.exit(f"{path} is outside {root}. Run this from the folder that holds your project.")
+    return full
 
 
 def read(path):
@@ -22,7 +32,7 @@ def read(path):
 def runs(mask):
     """Start and end index of every stretch of True."""
     d = np.diff(np.concatenate([[0], mask.astype(int), [0]]))
-    return list(zip(np.where(d == 1)[0], np.where(d == -1)[0]))
+    return list(zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]))
 
 
 def muffled(x, sr, limit, window=0.6):
@@ -89,7 +99,7 @@ def main():
     total = failed = 0
     for name in a.files:
         try:
-            x, sr = read(name)
+            x, sr = read(safe_path(name))
         except (ValueError, wave.Error, EOFError, OSError) as e:
             print(f"{name}: cannot be read ({e})")
             failed += 1

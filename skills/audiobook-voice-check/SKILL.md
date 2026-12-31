@@ -15,6 +15,8 @@ Install once: `pip install numpy scipy`, plus `pip install praat-parselmouth` fo
 python scripts/check_audio.py paragraphs/*.wav
 ```
 
+Run the scripts from the folder that holds the project, and call them by their full path. They only read and write inside that folder, so that a wrong path or paragraph id can't touch anything else.
+
 | Finding | Meaning | What to do |
 | --- | --- | --- |
 | `muffled` | High frequencies are cut off hard at about 8 kHz. The sentence sounds tinny, flat or further away. | Record it again with a short lead-in sentence. Equalising was tried and rejected by the listener. |

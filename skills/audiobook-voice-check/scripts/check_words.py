@@ -11,6 +11,15 @@ import re
 import sys
 
 
+def safe_path(path, base="."):
+    """Absolute path inside base. Anything that leads out of it is refused, links included."""
+    root = os.path.realpath(base)
+    full = os.path.realpath(os.path.join(root, path))
+    if full != root and not full.startswith(os.path.join(root, "")):
+        sys.exit(f"{path} is outside {root}. Run this from the folder that holds your project.")
+    return full
+
+
 def words(text):
     return re.findall(r"\w+", text.lower())
 
@@ -46,7 +55,7 @@ def main():
     a = ap.parse_args()
     if bool(a.audio) == bool(a.transcripts):
         ap.error("give either --audio or --transcripts")
-    with open(a.script, encoding="utf-8-sig") as f:
+    with open(safe_path(a.script), encoding="utf-8-sig") as f:
         script = json.load(f)
     model = None
     if a.audio:
@@ -55,10 +64,11 @@ def main():
         except ImportError:
             sys.exit("Install faster-whisper, or use --transcripts.")
         model = WhisperModel(a.model, device="auto", compute_type="int8")
+    folder = safe_path(a.audio or a.transcripts)
     total, missing = 0, []
     for p in script["paragraphs"]:
-        base = os.path.join(a.audio or a.transcripts, str(p["id"]))
-        path = base + (".wav" if a.audio else ".txt")
+        # an id comes from the script file and must not lead out of the folder
+        path = safe_path(str(p["id"]) + (".wav" if a.audio else ".txt"), folder)
         if not os.path.exists(path):
             missing.append(str(p["id"]))
             continue
