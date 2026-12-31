@@ -193,7 +193,7 @@ class Clean(unittest.TestCase):
 
     def test_indent_decides_at_a_page_break(self):
         raw = "\f".join(["  He saw the\nold jug.\n  She asked the", "  Yes.\n  No.\nand more", "Potter for it.\nHe laughed.\n  Then he left.",
-                         "  A new day came\nand went\nlike the last."])
+                         "  A new day came\nand went\nlike\nthe last."])
         paras, info = self.tool.clean(raw)
         self.assertEqual(paras, ["He saw the old jug.", "She asked the", "Yes.", "No. and more Potter for it. He laughed.",
                                  "Then he left.",
@@ -201,8 +201,8 @@ class Clean(unittest.TestCase):
         self.assertEqual(info["notes"], [])
 
     def test_doubtful_lines_are_kept(self):
-        paras, info = self.tool.clean("It was\n\n1832\n\nHaus- und\nHof, Berg-\nund Tal\n\nRoses\nAre\nRed\n")
-        self.assertEqual(paras, ["It was", "1832", "Haus- und Hof, Berg- und Tal", "Roses\nAre\nRed"])
+        paras, info = self.tool.clean("It was\n\n1832\n\nPre- and\npostwar, single-\nor double\n\nRoses\nAre\nRed\n")
+        self.assertEqual(paras, ["It was", "1832", "Pre- and postwar, single- or double", "Roses\nAre\nRed"])
         self.assertIn("1832", info["notes"][0])
         self.assertEqual(info["verse"], [4])
 

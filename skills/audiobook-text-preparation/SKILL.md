@@ -69,7 +69,7 @@ XIV;the Fourteenth;Roman numeral or capitals, 1x: under Louis XIV the
 Fill in `spoken` from the context, not from the sign alone:
 
 - Is it a year, an amount, a time or a house number? Each is read differently.
-- In languages with cases, the ending depends on the sentence. In German, "am 3. Mai" and "der 3. Mai" need different forms.
+- In languages with cases, such as German, the ending of an ordinal number depends on the sentence.
 - If the same sign is read in two ways, put more of the sentence into `written`, for example `on 3 May;on the third of May`. The longest entry wins.
 - `St.` can be Saint or Street. Look at each place when the count is above one.
 - Leave `spoken` empty where the model reads it correctly as it stands. Try that in the sample.
