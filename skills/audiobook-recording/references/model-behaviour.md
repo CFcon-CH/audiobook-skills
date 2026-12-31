@@ -33,6 +33,9 @@ Observed with ElevenLabs Eleven v4 in German, over several hours of finished aud
 - An acute accent moves the stress: `Harún`. It also lengthens the vowel.
 - Listen for vowel length as well as stress. In one name, the final `a` at 140 ms sounded wrong and was accepted at about 75 ms.
 - The stress of a name can change from sentence to sentence with the same spelling. One name was right eight times and wrong once, and a retake can repeat the fault. Compare all occurrences with `audiobook-voice-check`.
+- If the accent does not move the stress in one sentence, write the stressed syllable as a word of its own, in ordinary spelling. For a two-syllable name with the stress at the end, the pattern is `ma Reck` for `Marek`. In one name on Eleven v4 this worked in a sentence where the accent, capital letters and IPA between slashes hardly helped. IPA only made the syllable somewhat longer.
+- In the take that was accepted, a comma stood before the split name. It left a short pause that had to be trimmed. Listen for a gap inside the name too.
+- This was tested on one name only. Try the accent first, because it is simpler, and keep the split form for the places where it fails.
 - Double vowels (`Saliim`) sounded unnatural.
 - The official guide also allows IPA between slashes, for example `/haˈruːn/`. We did not test this.
 

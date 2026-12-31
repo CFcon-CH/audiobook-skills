@@ -111,7 +111,7 @@ The script finds each name through the text, lays all its occurrences over each 
 
 **These limits are reference points, not proven borders.** They come from one name in one production, with nine occurrences and two retakes. The occurrence that the listener had reported was strong for 20 ms where the others had 110 to 205, and it was about 8 dB weaker. It was found, and none of the other eight was marked.
 
-**It does not find everything.** The listener also rejected two retakes of that sentence. The first was marked. The second was not: length and level were like the others, only the voice did not rise on the stressed syllable. A low pitch alone proves nothing either, because the voice falls at the end of a sentence even when the stress is right. So a mark means "listen here", and no mark means "no known fault", never "correct".
+**It does not find everything.** The listener also rejected two retakes of that sentence. The first was marked. The second was not: length and level were like the others, only the voice did not rise on the stressed syllable. A later retake was accepted by ear, and it was not marked either: strong for 155 ms, the stressed syllable about 3 dB stronger than the other one and slightly higher. A low pitch alone proves nothing either, because the voice falls at the end of a sentence even when the stress is right. So a mark means "listen here", and no mark means "no known fault", never "correct".
 
 - Listen to every marked place next to two unmarked ones.
 - `can't be told apart` and `not found` mean that this place was not measured. Listen to it.
