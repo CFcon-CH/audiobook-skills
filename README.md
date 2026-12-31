@@ -15,6 +15,21 @@ They come from producing several hours of German audiobook with one listener who
 
 Each one works alone. Together they share one file, the reading script.
 
+## What they can do
+
+- **Understand the text:** The agent reads the whole story first, finds the turning points and settles who speaks. Then it notes pace, stress, meaning and pauses for each paragraph. A script checks that the wording stays unchanged.
+- **Prepare the recording:** Choice of voice, pronunciation of names, delivery directions, a price before every recording and rules for retakes. A tag such as "..., he cried" stays joined to the speech before it.
+- **Check the voice:** Finds tinny sentences, possible clicks, clipping, dropouts and words that differ from the script.
+- **Mix and package:** Starting values for music under a voice and for mastering, plus a finished audiobook file with chapters and cover.
+
+## What they can't do
+
+- **Speak:** You need your own account with a voice provider. The skills send nothing there and spend no credits.
+- **Make music:** They don't compose, and they don't control a DAW or mastering software.
+- **Judge beauty:** Whether a reading is moving or stressed correctly is for a person to hear. Faults shorter than about half a second can also slip through.
+- **Guarantee results everywhere:** The experience comes from German recordings with ElevenLabs Eleven v4, corrected by one listener. Tricks and values may differ for other languages and models.
+- **Clear rights:** Check for yourself that you may use the text and the music, and say that the voice is AI-generated when you share the result.
+
 ## Install
 
 In Claude Code:
@@ -44,12 +59,6 @@ Then ask, for example: *"Here is my story. Work out how it should be read and pr
 python skills/audiobook-reading-direction/scripts/check_reading.py examples/der-letzte-krug.json --source examples/der-letzte-krug.txt
 python skills/audiobook-recording/scripts/build_jobs.py examples/der-letzte-krug.json --config examples/voice.json --names examples/names.csv
 ```
-
-## Limits
-
-- The advice was tested in German with ElevenLabs Eleven v4 and one listener. The method should carry over. The spelling tricks and numbers may not.
-- The scripts find known faults. They can't tell whether a reading is good. A person has to listen.
-- Make sure that you may record and share the text and the music, and say that the voice is AI-generated.
 
 ## Tests
 
