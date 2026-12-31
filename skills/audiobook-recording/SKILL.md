@@ -27,6 +27,8 @@ Idris;Idrís;stress on the second syllable
 
 `written` is the form in the script and `spoken` is what the model gets to see. The story text itself never changes, so a better spelling later means editing one line. Record all names in short sentences as one cheap test and have the user approve it.
 
+An approved test does not make every later sentence right. The same spelling can come out with a different stress in one place of the book. Add a column `stress` (`2/2` is the second of two syllables), and `audiobook-voice-check` compares every occurrence of a name with all the others. `build_jobs.py` ignores the column.
+
 Numbers and abbreviations work the same way. `audiobook-text-preparation` lists them in a second CSV, and `--names` takes both: `--names names.csv readings.csv`.
 
 ### 3. Directions
@@ -101,6 +103,8 @@ Recording a whole paragraph again costs more and risks everything in it that was
 
    Start and end lie in the pauses around the old sentence. The script matches the loudness, keeps the total length and confirms that everything outside is identical. So music, chapter marks and all other places stay where they are. If the new sentence is too long for its slot, include more of the pause or record it again.
 5. **Check the place** with `audiobook-voice-check` and send the user only those few seconds, old and new.
+
+   If the sentence holds a name, measure it first against the accepted occurrences of that name (section 5 there: length, level and pitch of the stressed syllable). A longer vowel alone is not enough: two retakes with a longer vowel than the faulty one were still rejected by ear.
 6. **Mix, master and package again** once, after the last correction, not after each one.
 
 Add every accepted correction to `watch` in the reading script. **A new recording loses all earlier corrections in it**, so check each one again before delivery. Keep old versions and give replacements a new version number.

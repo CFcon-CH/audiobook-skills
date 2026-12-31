@@ -24,6 +24,7 @@ Each works alone. The first delivers clean text. The others pass one file along,
 | --- | --- | --- |
 | **The wrong word is stressed** | Ask which question each sentence answers, and mark at most one word that carries it. | The agent's reading, then your ear |
 | **You can't tell who is speaking** | Read the punctuation. Quotation marks separate character and narrator, down to two words in the middle of a speech. | The agent's reading, script points out marks that don't pair up |
+| **A name is stressed wrongly, just once** | Compare every occurrence of the name with all the others: length, level and pitch of the stressed syllable. A retake has to pass the same comparison. | Script points it out, your ear decides |
 | **Sentences end in the wrong place** | Say how each kind of sentence should close, and avoid the spellings that make a voice climb. A script points out endings that rise. | Script gives hints, your ear decides |
 | **Lines have lost their context** | Link every passage both ways: back to what it answers, and forward to what it prepares. | The agent's reading, then your ear |
 | **A sentence suddenly sounds tinny** | Measure it. The frequencies above about 8 kHz are missing. Then search everything else for the same fault. | Script finds it |
@@ -80,8 +81,8 @@ Then ask, for example: *"Here is my story. Work out how it should be read and pr
 - Python 3.9 or newer. Five of the scripts need nothing else.
 - `check_audio.py`: `pip install numpy scipy`
 - `replace_passage.py` and `check_balance.py`: `pip install numpy`
-- `check_pitch.py`: `pip install numpy praat-parselmouth`
-- `check_words.py`: `pip install faster-whisper`, unless you bring your own transcripts
+- `check_pitch.py` and `check_names.py`: `pip install numpy praat-parselmouth`
+- `check_words.py`: `pip install faster-whisper`, unless you bring your own transcripts. `check_names.py` needs it too, unless you give the times of the names
 - `make_m4b.py` and `check_master.py`: `ffmpeg`
 - For PDFs: `pdftotext`, part of Poppler
 - An account with a text-to-speech provider

@@ -319,6 +319,80 @@ class Master(unittest.TestCase):
             self.assertEqual(run("broken.mp3")[0], 1)
 
 
+@unittest.skipUnless(importlib.util.find_spec("parselmouth"), "praat-parselmouth missing")
+class Names(unittest.TestCase):
+    """A made-up voice says a name of two or three syllables, with a neighbour sound close by."""
+
+    @classmethod
+    def setUpClass(cls):
+        import numpy as np
+        cls.np = np
+        cls.tool = load("audiobook-voice-check", "check_names")
+
+    def vowel(self, seconds, level, pitch, formants):
+        np = self.np
+        t = np.arange(int(seconds * 22050)) / 22050
+        wave = sum(np.sin(2 * np.pi * pitch * k * t) * sum(np.exp(-((pitch * k - f) / 150) ** 2) for f in formants)
+                   for k in range(1, 40))
+        edge = np.minimum(1, np.minimum(t, t[::-1]) / 0.01)
+        return wave * edge * 10 ** (level / 20) * 0.1
+
+    def word(self, *syllables):
+        np = self.np
+        gap = np.zeros(int(0.05 * 22050))
+        sounds = [(500, 1500), (350, 2300), (700, 1200)]
+        parts = [gap, gap, self.vowel(0.1, -3, 120, (450, 900)), gap]
+        for (seconds, level, pitch), f in zip(syllables, sounds):
+            parts += [self.vowel(seconds, level, pitch, f), gap]
+        return np.concatenate([*parts, gap, gap]) + np.random.default_rng(1).normal(0, 1e-5, sum(map(len, parts)) + 2 * len(gap))
+
+    def run_tool(self, words, stress, retakes=()):
+        import wave
+        with tempfile.TemporaryDirectory() as tmp:
+            rows = ["name;file;start_s;end_s;retake"]
+            for i, w in enumerate(words):
+                with wave.open(os.path.join(tmp, f"{i}.wav"), "wb") as f:
+                    f.setparams((1, 2, 22050, 0, "NONE", ""))
+                    f.writeframes((self.np.clip(w, -1, 1) * 32767).astype("<i2").tobytes())
+                shift = (i % 3 - 1) * 0.04
+                rows.append(f"Tamira;{i}.wav;{0.25 + shift:.2f};{len(w) / 22050 - 0.15 + shift:.2f};{'yes' if i in retakes else ''}")
+            pathlib.Path(tmp, "places.csv").write_text("\n".join(rows), encoding="utf-8")
+            pathlib.Path(tmp, "names.csv").write_text(f"written;spoken;note;stress\nTamira;Tamira;;{stress}\nOlen;Olen;;\n", encoding="utf-8")
+            r = subprocess.run([sys.executable, self.tool.__file__, "--places", "places.csv", "--names", "names.csv",
+                                "--audio", "."], cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(r.stderr, "")
+            return r.returncode, r.stdout
+
+    def test_one_wrong_stress_is_found(self):
+        good = [self.word((0.09, -2, 140), (0.15 + n / 100, -1, 160), (0.09, -3, 130)) for n in range(4)]
+        self.assertEqual(self.run_tool(good, "2/3")[0], 0, self.run_tool(good, "2/3")[1])
+        bad = self.word((0.15, 0, 160), (0.05, -13, 140), (0.09, -3, 130))
+        code, text = self.run_tool([*good, bad], "2/3")
+        self.assertEqual(code, 1, text)
+        marked = [x for x in text.splitlines() if "CHECK" in x]
+        self.assertEqual([x.split()[0] for x in marked], ["4.wav"], text)
+        self.assertIn("No stress given, not checked: Olen", text)
+
+    def test_retakes_are_no_yardstick(self):
+        good = [self.word((0.09, -2, 140), (0.15, -1, 160)) for _ in range(3)]
+        bad = [self.word((0.15, 0, 160), (0.05, -13, 140)) for _ in range(4)]
+        _, text = self.run_tool([*good, *bad], "2/2", retakes=range(3, 7))
+        self.assertEqual([x.split()[0] for x in text.splitlines() if "CHECK" in x],
+                         ["3.wav", "4.wav", "5.wav", "6.wav"], text)
+
+    def test_too_few_to_compare(self):
+        code, text = self.run_tool([self.word((0.09, -2, 140), (0.15, -1, 160))] * 2, "2/2")
+        self.assertEqual(code, 1)
+        self.assertIn("fewer than 3", text)
+
+    def test_names_are_located_through_the_script(self):
+        heard = [("then", 0, 1), ("tameera", 1, 2), ("spoke", 2, 3), ("to", 3, 4), ("tamira", 4, 5)]
+        self.assertEqual(self.tool.locate("Then Tamira spoke to Tamira.", heard, ["Tamira"]),
+                         [("Tamira", 1, 2), ("Tamira", 4, 5)])
+        self.assertEqual(self.tool.locate("Then Tamira spoke.", [("then", 0, 1), ("spoke", 2, 3)], ["Tamira"]),
+                         [("Tamira", None, None)])
+
+
 class Skills(unittest.TestCase):
     def test_frontmatter(self):
         for path in (ROOT / "skills").glob("*/SKILL.md"):

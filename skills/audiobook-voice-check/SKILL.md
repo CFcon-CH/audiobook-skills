@@ -1,13 +1,13 @@
 ---
 name: audiobook-voice-check
-description: Checks recorded narration for the faults that voice models really make before anyone has to listen to all of it - missing, added or wrong words, single sentences that sound tinny or far away, endings that rise where they should fall, passages at the wrong pitch, clicks, clipping, dropouts and earlier corrections lost in a retake. Use it after every TTS recording of an audiobook, story or long narration, before mixing or delivery, and whenever a listener reports a click, a dull or "blechern" sentence, a sudden change in sound, or a word that is not in the text.
+description: Checks recorded narration for the faults that voice models really make before anyone has to listen to all of it - missing, added or wrong words, single sentences that sound tinny or far away, endings that rise where they should fall, passages at the wrong pitch, clicks, clipping, dropouts and earlier corrections lost in a retake, and names whose stress differs from one occurrence to the next. Use it after every TTS recording of an audiobook, story or long narration, before mixing or delivery, and whenever a listener reports a click, a dull or "blechern" sentence, a sudden change in sound, a name stressed wrongly in one place, or a word that is not in the text.
 ---
 
 # Checking a narration
 
-Four scripts do the listening that machines are good at. What remains is a short list of places for a human ear. A clean report means that none of the known faults was found. It does not mean the reading is good, so never tell the user that a recording "sounds good" because of it.
+Five scripts do the listening that machines are good at. What remains is a short list of places for a human ear. A clean report means that none of the known faults was found. It does not mean the reading is good, so never tell the user that a recording "sounds good" because of it.
 
-Install once: `pip install numpy scipy`, plus `pip install praat-parselmouth` for the pitch check and `pip install faster-whisper` for the word check.
+Install once: `pip install numpy scipy`, plus `pip install praat-parselmouth` for the pitch and name checks and `pip install faster-whisper` for the word check and for finding the names.
 
 ## 1. Sound
 
@@ -83,17 +83,65 @@ It compares every paragraph with the median of all: `louder` and `quieter` from 
 
 Only whole paragraphs are measured. A single loud word is not found.
 
-## 5. Earlier corrections
+## 5. Names, every time they occur
+
+A voice model can say a name rightly eight times and wrongly the ninth. Checking the first appearance doesn't find that. The other occurrences are the best yardstick there is: same name, same voice, already heard and accepted.
+
+```bash
+python scripts/check_names.py story.json --names names.csv --audio paragraphs/ --language en --save places.csv
+```
+
+The names list from `audiobook-recording` needs one more column, `stress`: the stressed syllable and the number of syllables.
+
+```csv
+written;spoken;note;stress
+Marek;Marék;stress on the second syllable;2/2
+Tamira;Tamíra;stress on the second syllable;2/3
+```
+
+The script finds each name through the text, lays all its occurrences over each other and measures the stressed syllable:
+
+| Value | Meaning | Marked `CHECK` |
+| --- | --- | --- |
+| ms | how long the stressed syllable stays strong, within 10 dB of the loudest moment of the name | below 60 percent of the others |
+| dB | its level against the strongest other syllable | 5 dB weaker than in the others |
+| semitones | its pitch against the other syllables | 4 semitones lower than in the others |
+
+"The others" is the median of all other occurrences. Every value is printed, also where nothing is marked, so read the list and don't only count the marks.
+
+**These limits are reference points, not proven borders.** They come from one name in one production, with nine occurrences and two retakes. The occurrence that the listener had reported was strong for 20 ms where the others had 110 to 205, and it was about 8 dB weaker. It was found, and none of the other eight was marked.
+
+**It does not find everything.** The listener also rejected two retakes of that sentence. The first was marked. The second was not: length and level were like the others, only the voice did not rise on the stressed syllable. A low pitch alone proves nothing either, because the voice falls at the end of a sentence even when the stress is right. So a mark means "listen here", and no mark means "no known fault", never "correct".
+
+- Listen to every marked place next to two unmarked ones.
+- `can't be told apart` and `not found` mean that this place was not measured. Listen to it.
+- A name with fewer than three recordings to compare with can't be judged. Listen to each.
+- If all occurrences are wrong in the same way, nothing stands out. So still listen to the first one.
+- Names inside a compound or with an ending ("Marek's") may be missed. Compare the number of places with the text.
+- Without speech recognition, give the times yourself: `--places places.csv` instead of the story, with the columns `name;file;start_s;end_s;retake`. About 0.05 s of error is fine.
+
+### Before you deliver a retake
+
+Measure every retaken sentence that holds a name before the user hears it. Put the retake into the same folder, add a line for it to `places.csv` with `yes` under `retake`, delete the line of the faulty place and run:
+
+```bash
+python scripts/check_names.py --places places.csv --names names.csv --audio paragraphs/
+```
+
+A retake is compared with the accepted recordings and never counts as a yardstick itself. If it is marked, don't deliver it. If it isn't, compare its three values with the accepted ones by eye, then listen: does the voice lift or lean on the right syllable? If you can't listen, tell the user that the stress is measured but not heard.
+
+## 6. Earlier corrections
 
 Go through `watch` in the reading script for each new or changed paragraph and check every item. A retake silently loses what was corrected before, and the listener notices.
 
-## 6. By ear, or marked for the user
+## 7. By ear, or marked for the user
 
 Scripts can't judge these. List the places with times:
 
 - stress on the first and on the last word of paragraphs
 - endings that stay level where they should fall
 - every name, on its first appearance
+- every place that the name check marked, could not measure or could not compare
 - changes between speech and tag: do they sound like one breath?
 - any place where two takes meet
 

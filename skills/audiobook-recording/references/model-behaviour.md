@@ -32,6 +32,7 @@ Observed with ElevenLabs Eleven v4 in German, over several hours of finished aud
 
 - An acute accent moves the stress: `Harún`. It also lengthens the vowel.
 - Listen for vowel length as well as stress. In one name, the final `a` at 140 ms sounded wrong and was accepted at about 75 ms.
+- The stress of a name can change from sentence to sentence with the same spelling. One name was right eight times and wrong once, and a retake can repeat the fault. Compare all occurrences with `audiobook-voice-check`.
 - Double vowels (`Saliim`) sounded unnatural.
 - The official guide also allows IPA between slashes, for example `/haˈruːn/`. We did not test this.
 

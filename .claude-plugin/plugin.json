@@ -1,7 +1,7 @@
 {
   "name": "audiobook-skills",
   "description": "Five skills for making audiobooks with AI voices: text preparation, reading direction, recording, voice check, mix and packaging.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "license": "Apache-2.0",
   "author": {
     "name": "CFcon"
