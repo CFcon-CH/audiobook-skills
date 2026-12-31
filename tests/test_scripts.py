@@ -4,10 +4,12 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -167,6 +169,154 @@ class Replace(unittest.TestCase):
     def test_too_long_is_refused(self):
         with self.assertRaises(SystemExit):
             self.tool.replace(self.old, self.tone(3, 3000), 10000, 22000, self.rate)
+
+
+def page(n, *lines):
+    return "\n".join(["   THE LAST JUG", "", *lines, "", f"      {n}"])
+
+
+class Clean(unittest.TestCase):
+    tool = load("audiobook-text-preparation", "clean_text")
+
+    def test_pages_become_paragraphs(self):
+        raw = "\f".join([page(1, "CHAPTER I", "", "The old ferry-", "man waited by the well-", "known river and"),
+                         page(2, "looked at the jug.", "", "Nobody came."),
+                         page(3, "CHAPTER III", "", "The well-known river rose.")])
+        paras, info = self.tool.clean(raw)
+        self.assertEqual(paras, ["CHAPTER I", "The old ferryman waited by the well-known river and looked at the jug.",
+                                 "Nobody came.", "CHAPTER III", "The well-known river rose."])
+        self.assertEqual([k for k, _, _ in info["removed"]].count("page number"), 3)
+        self.assertEqual([k for k, _, _ in info["removed"]].count("running head"), 3)
+        found, notes = self.tool.headings(paras, info["heads"])
+        self.assertEqual([i for i, _ in found], [1, 4])
+        self.assertEqual(len(notes), 1)
+
+    def test_indent_decides_at_a_page_break(self):
+        raw = "\f".join(["  He saw the\nold jug.\n  She asked the", "  Yes.\n  No.\nand more", "Potter for it.\nHe laughed.\n  Then he left.",
+                         "  A new day came\nand went\nlike the last."])
+        paras, info = self.tool.clean(raw)
+        self.assertEqual(paras, ["He saw the old jug.", "She asked the", "Yes.", "No. and more Potter for it. He laughed.",
+                                 "Then he left.",
+                                 "A new day came and went like the last."])
+        self.assertEqual(info["notes"], [])
+
+    def test_doubtful_lines_are_kept(self):
+        paras, info = self.tool.clean("It was\n\n1832\n\nHaus- und\nHof, Berg-\nund Tal\n\nRoses\nAre\nRed\n")
+        self.assertEqual(paras, ["It was", "1832", "Haus- und Hof, Berg- und Tal", "Roses\nAre\nRed"])
+        self.assertIn("1832", info["notes"][0])
+        self.assertEqual(info["verse"], [4])
+
+    def test_epub_in_reading_order_without_notes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "b.epub")
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("META-INF/container.xml", '<c xmlns="u"><rootfile full-path="O/b.opf"/></c>')
+                z.writestr("O/b.opf", '<p xmlns="u"><item id="a" href="a%20b.xhtml"/><item id="z" href="z.xhtml"/>'
+                                      '<itemref idref="z"/><itemref idref="a"/></p>')
+                z.writestr("O/z.xhtml", "<html><head><title>No</title></head><body><h1>The Well</h1><p>He came<span "
+                                        'class="footnote">An <span>old</span> custom.</span> at\nnight.</p></body></html>')
+                z.writestr("O/a b.xhtml", "<body><p>He &amp; she<br/>left.</p></body>")
+            raw, notes = self.tool.read_epub(path)
+        paras, info = self.tool.clean(raw)
+        self.assertEqual(paras, ["The Well", "He came at night.", "He & she left."])
+        self.assertEqual(notes, [("note", "z.xhtml", "An old custom.")])
+        self.assertEqual(info["heads"], {1})
+
+
+class Readings(unittest.TestCase):
+    tool = load("audiobook-text-preparation", "find_readings")
+
+    def test_finds_what_a_voice_misreads(self):
+        found = self.tool.find("Dr. Hale met Louis XIV in 1832, z. B. on the 3rd at 10:30. He paid $5 & left it. At 5 % he sat.")
+        self.assertEqual(list(found), ["Dr.", "XIV", "1832", "z. B.", "3rd", "10:30", "$5", "&", "5 %"])
+
+    def test_plain_text_gives_nothing(self):
+        self.assertEqual(self.tool.find(SOURCE), {})
+
+    def test_filled_rows_survive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pathlib.Path(tmp, "t.txt").write_text("Dr. Hale, 1832.", encoding="utf-8")
+            pathlib.Path(tmp, "r.csv").write_text("written;spoken;note\nDr.;Doctor;x\n", encoding="utf-8")
+            subprocess.run([sys.executable, self.tool.__file__, "t.txt", "--out", "r.csv"], cwd=tmp, check=True,
+                           capture_output=True)
+            text = pathlib.Path(tmp, "r.csv").read_text(encoding="utf-8")
+        self.assertIn("Dr.;Doctor;x", text)
+        self.assertEqual(text.count("Dr.;"), 1)
+        self.assertIn("1832;;", text)
+
+
+class Again(unittest.TestCase):
+    cfg = {"narration": "calm", "price": {"per_chars": 50, "credits": 1}}
+
+    def rebuild(self, script, old):
+        reused = []
+        return jobs.build(script, self.cfg, {}, jobs.recorded(old), reused, 1 + max(j["job"] for j in old)), reused
+
+    def test_nothing_changed_costs_nothing(self):
+        old = jobs.build(EXAMPLE, self.cfg, {})
+        old[0]["pieces"][0]["text"] += " by hand"
+        new, reused = self.rebuild(EXAMPLE, old)
+        self.assertEqual(new, [])
+        self.assertEqual(len(reused), sum(len(j["pieces"]) for j in old))
+
+    def test_only_the_changed_piece_is_recorded(self):
+        old, s = jobs.build(EXAMPLE, self.cfg, {}), copy.deepcopy(EXAMPLE)
+        s["paragraphs"][4]["parts"][0]["text"] = "Then he knew."
+        new, _ = self.rebuild(s, old)
+        self.assertEqual([[x["text"] for x in j["pieces"]] for j in new], [["Then he knew."]])
+        self.assertEqual(new[0]["job"], len(old) + 1)
+
+    def test_a_take_is_used_once(self):
+        def script(n):
+            return {"paragraphs": [paragraph(("narration", None, "He left."))] * n}
+        new, reused = self.rebuild(script(2), jobs.build(script(1), self.cfg, {}))
+        self.assertEqual((len(new), len(reused)), (1, 1))
+
+    def test_numbers_inside_numbers_stay(self):
+        self.assertEqual(jobs.speak("3 or 3,5 at 10:30, then 3.", {"3": "three", "30": "x"}),
+                         "three or 3,5 at 10:30, then three.")
+
+
+class Balance(unittest.TestCase):
+    def test_level_and_pace(self):
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest("numpy missing")
+        tool = load("audiobook-voice-check", "check_balance")
+        rate = 8000
+        tone = 0.1 * np.sin(2 * np.pi * 200 * np.arange(4 * rate) / rate)
+        rest = np.zeros(2 * rate)
+        plain = tool.measure(tone, rate)
+        paused = tool.measure(np.concatenate([tone[:2 * rate], rest, tone[2 * rate:]]), rate)
+        self.assertAlmostEqual(plain[0], paused[0], delta=0.1)
+        self.assertAlmostEqual(plain[1], paused[1], delta=0.1)
+        rows = [(str(i), *plain, 60) for i in range(5)]
+        rows += [("loud", *tool.measure(tone * 1.5, rate), 60), ("fast", *plain, 80), ("empty", *tool.measure(rest, rate), 60)]
+        self.assertEqual([(n, k) for n, k, _ in tool.compare(rows, 2, 12)[2]],
+                         [("loud", "louder"), ("fast", "faster"), ("empty", "silent")])
+
+
+@unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg missing")
+class Master(unittest.TestCase):
+    def test_level_length_and_damage(self):
+        tool = ROOT / "skills/audiobook-mix-and-package/scripts/check_master.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, volume, seconds in (("good.wav", "-15dB", 5), ("loud.mp3", "0dB", 5), ("short.wav", "-15dB", 3)):
+                subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"aevalsrc=sin(2*PI*1000*t):d={seconds}",
+                                "-af", f"volume={volume}", os.path.join(tmp, name)], check=True)
+            pathlib.Path(tmp, "broken.mp3").write_bytes(b"no audio")
+
+            def run(name):
+                r = subprocess.run([sys.executable, tool, name, "--master", "good.wav"], cwd=tmp, capture_output=True,
+                                   text=True)
+                return r.returncode, r.stdout
+            self.assertEqual(run("good.wav")[0], 0, run("good.wav")[1])
+            code, text = run("loud.mp3")
+            self.assertEqual(code, 1)
+            self.assertIn("true peak", text.split("PROBLEM", 1)[1])
+            self.assertIn("the master has", run("short.wav")[1])
+            self.assertEqual(run("broken.mp3")[0], 1)
 
 
 class Skills(unittest.TestCase):

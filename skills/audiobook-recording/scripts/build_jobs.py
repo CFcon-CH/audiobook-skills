@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Turn a reading script into text-to-speech jobs with a price. Standard library only."""
 import argparse
+import collections
 import csv
 import json
 import math
@@ -31,7 +32,8 @@ def speak(text, names):
     if not names:
         return text
     pattern = "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
-    return re.sub(rf"(?<!\w)(?:{pattern})(?!\w)", lambda m: names[m[0]], text)
+    # the 3 in "3,5" or "10:30" is not a number of its own
+    return re.sub(rf"(?<!\w)(?<!\d[.,:/])(?:{pattern})(?!\w|[.,:/]\d)", lambda m: names[m[0]], text)
 
 
 def is_tag(speech, narration):
@@ -85,7 +87,18 @@ def direction(unit, paragraph, cfg):
     return cfg.get("paragraphs", {}).get(str(paragraph["id"]), cfg["narration"])
 
 
-def build(script, cfg, names):
+def recorded(jobs):
+    """Pieces of earlier jobs, by speaker, direction and text. Hand-made changes to a text don't count."""
+    old = collections.defaultdict(list)
+    for job in jobs:
+        for x in job["pieces"]:
+            old[job["speaker"], job["direction"], x.get("built", x["text"])].append(
+                {"old_job": job["job"], "old_paragraph": x["paragraph"], "old_piece": x["piece"]})
+    return old
+
+
+def build(script, cfg, names, old=None, reused=None, first=1):
+    """With old, pieces that were recorded before are listed in reused and get no job."""
     limit, jobs, open_jobs, section = cfg.get("max_chars", 1700), [], {}, object()
     for p in script["paragraphs"]:
         if p.get("section") != section:
@@ -95,14 +108,22 @@ def build(script, cfg, names):
             # characters keep a job of their own, even if two share a direction
             key = (unit["speaker"], tag)
             text = speak(unit["text"], names)
+            takes = (old or {}).get((unit["speaker"] or "narrator", tag, text))
+            if takes:
+                # the take from the same place first, if a sentence occurs more than once
+                same = [t for t in takes if t["old_paragraph"] == str(p["id"])]
+                take = (same or takes)[0]
+                takes.remove(take)
+                reused.append({"paragraph": str(p["id"]), "piece": n, **take})
+                continue
             job = open_jobs.get(key)
             size = len(tag) + 3 + sum(len(x["text"]) + 2 for x in job["pieces"]) if job else 0
             if job is None or size + len(text) > limit:
-                job = {"job": len(jobs) + 1, "section": section, "speaker": unit["speaker"] or "narrator",
+                job = {"job": len(jobs) + first, "section": section, "speaker": unit["speaker"] or "narrator",
                        "direction": tag, "pieces": []}
                 jobs.append(job)
                 open_jobs[key] = job
-            job["pieces"].append({"paragraph": str(p["id"]), "piece": n, "text": text})
+            job["pieces"].append({"paragraph": str(p["id"]), "piece": n, "text": text, "built": text})
     for job in jobs:
         job["text"] = f"[{job['direction']}] " + "\n\n".join(x["text"] for x in job["pieces"])
         job["characters"] = len(job["text"])
@@ -115,16 +136,36 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("script")
     ap.add_argument("--config", required=True, help="directions, size limit and price (JSON)")
-    ap.add_argument("--names", help="CSV with columns written;spoken")
+    ap.add_argument("--names", nargs="+", default=[], help="one or more CSVs with columns written;spoken")
     ap.add_argument("--out", default="jobs.json")
+    ap.add_argument("--previous", nargs="+", default=[], help="all job files that were recorded so far. "
+                    "Only new and changed pieces get a job.")
+    ap.add_argument("--reuse", help="CSV that says which old take belongs where (needed with --previous)")
     a = ap.parse_args()
+    if bool(a.previous) != bool(a.reuse):
+        ap.error("--previous and --reuse belong together")
+    if safe_path(a.out) in [safe_path(p) for p in a.previous]:
+        ap.error("--out would overwrite a job file that is already recorded. Choose a new name.")
     with open(safe_path(a.script), encoding="utf-8-sig") as f:
         script = json.load(f)
     with open(safe_path(a.config), encoding="utf-8-sig") as f:
         cfg = json.load(f)
-    jobs = build(script, cfg, load_names(a.names) if a.names else {})
+    names, before, reused = {}, [], []
+    for path in a.names:
+        names.update(load_names(path))
+    for path in a.previous:
+        with open(safe_path(path), encoding="utf-8-sig") as f:
+            before += json.load(f)
+    first = max((j["job"] for j in before), default=0) + 1
+    jobs = build(script, cfg, names, recorded(before), reused, first)
     with open(safe_path(a.out), "w", encoding="utf-8") as f:
         json.dump(jobs, f, ensure_ascii=False, indent=1)
+    if a.reuse:
+        with open(safe_path(a.reuse), "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, ["paragraph", "piece", "old_job", "old_paragraph", "old_piece"], delimiter=";")
+            w.writeheader()
+            w.writerows(reused)
+        print(f"{len(reused)} pieces are already recorded, listed in {a.reuse}")
     limit = cfg.get("max_chars", 1700)
     known = set(cfg.get("speakers", {}))
     missing = sorted({j["speaker"] for j in jobs} - known - {"narrator"})

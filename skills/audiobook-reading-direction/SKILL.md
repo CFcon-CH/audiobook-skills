@@ -7,6 +7,8 @@ description: Works out how a text should be read aloud before any voice records 
 
 A voice model reads sentences. A good narrator reads a story: they know on page one which detail matters on page thirty. This skill closes that gap. You read the complete text first, understand it, and write down for each paragraph how it should be read and why.
 
+If the text comes from a PDF, an EPUB or a scan, clean it with `audiobook-text-preparation` first.
+
 Do this before the first recording. Fixing the reading paragraph by paragraph afterwards costs more and never becomes consistent.
 
 ## Workflow

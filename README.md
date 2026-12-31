@@ -2,20 +2,21 @@
 
 **Audiobooks that sound read, not generated.**
 
-A voice model can pronounce every word and still miss the story. It stresses the wrong word, lifts its voice where a sentence should come to rest, and reads an answer as if it had never heard the question. These four skills teach an AI agent to do what a good narrator does before opening their mouth: read to the last page, understand, and only then speak.
+A voice model can pronounce every word and still miss the story. It stresses the wrong word, lifts its voice where a sentence should come to rest, and reads an answer as if it had never heard the question. These five skills teach an AI agent to do what a good narrator does before opening their mouth: read to the last page, understand, and only then speak.
 
 They grew out of several hours of German audiobook and one very attentive listener. They work with [Claude Code](https://code.claude.com) and other agents that read `SKILL.md` files.
 
-## The four skills
+## The five skills
 
 | | Skill | Its part |
 | --- | --- | --- |
-| 1 | [`audiobook-reading-direction`](skills/audiobook-reading-direction/SKILL.md) | **Understand.** Reads the whole story and writes a note for every paragraph: what it means, how it moves, where it breathes. |
-| 2 | [`audiobook-recording`](skills/audiobook-recording/SKILL.md) | **Record.** Turns those notes into jobs for a voice model, with names, directions and a price you approve first. |
-| 3 | [`audiobook-voice-check`](skills/audiobook-voice-check/SKILL.md) | **Listen.** Searches the recording for the faults that voice models really make. |
-| 4 | [`audiobook-mix-and-package`](skills/audiobook-mix-and-package/SKILL.md) | **Finish.** Settles music beneath the voice and binds it all into an audiobook with chapters and cover. |
+| 1 | [`audiobook-text-preparation`](skills/audiobook-text-preparation/SKILL.md) | **Prepare.** Frees the book from page numbers, footnotes and broken lines, and settles how numbers and abbreviations are spoken. |
+| 2 | [`audiobook-reading-direction`](skills/audiobook-reading-direction/SKILL.md) | **Understand.** Reads the whole story and writes a note for every paragraph: what it means, how it moves, where it breathes. |
+| 3 | [`audiobook-recording`](skills/audiobook-recording/SKILL.md) | **Record.** Turns those notes into jobs for a voice model, with names, directions and a price you approve first. |
+| 4 | [`audiobook-voice-check`](skills/audiobook-voice-check/SKILL.md) | **Listen.** Searches the recording for the faults that voice models really make. |
+| 5 | [`audiobook-mix-and-package`](skills/audiobook-mix-and-package/SKILL.md) | **Finish.** Settles music beneath the voice and binds it all into an audiobook with chapters and cover. |
 
-Each works alone. Together they pass one file along, the reading script.
+Each works alone. The first delivers clean text. The others pass one file along, the reading script.
 
 ## What they set right
 
@@ -28,6 +29,11 @@ Each works alone. Together they pass one file along, the reading script.
 | **A sentence suddenly sounds tinny** | Measure it. The frequencies above about 8 kHz are missing. Then search everything else for the same fault. | Script finds it |
 | **"..., he cried" sounds glued on** | Keep speech and the words that follow it in one breath and one take. | Script builds the jobs |
 | **Clicks, dropouts, words nobody wrote** | Scan the sound and compare the recording with the text. | Script lists them, your ear confirms |
+| **It reads out page numbers and footnotes** | Clean the book first. Every removal is listed, and the letters are compared with the source. | Script cleans, you decide about start, end and notes |
+| **"1832" or "Dr." is read wrongly** | List every number and abbreviation once and settle its spoken form. The book's text stays as it is. | Script lists them, you decide |
+| **One paragraph is louder or faster** | Compare each paragraph with all the others, without the pauses. | Script points it out, your ear decides |
+| **The finished file is louder than the master** | Measure loudness and true peak after encoding, in the file the listener gets. | Script measures |
+| **A small text change costs everything again** | Compare with the jobs already recorded. Only new and changed pieces get a job and a price. | Script builds the jobs |
 | **One bad sentence costs a whole chapter** | Look for a clean older take, otherwise record only that sentence. It goes into its old place, the length stays, and music and chapters don't move. | Script swaps it and proves the rest is untouched |
 
 One example shows why measuring matters. The listener noticed a single tinny sentence. The search that followed found eight more, in recordings that had seemed finished. All nine were replaced, sentence by sentence.
@@ -71,12 +77,13 @@ Then ask, for example: *"Here is my story. Work out how it should be read and pr
 
 ## Requirements
 
-- Python 3.9 or newer. Three of the scripts need nothing else.
+- Python 3.9 or newer. Five of the scripts need nothing else.
 - `check_audio.py`: `pip install numpy scipy`
-- `replace_passage.py`: `pip install numpy`
+- `replace_passage.py` and `check_balance.py`: `pip install numpy`
 - `check_pitch.py`: `pip install numpy praat-parselmouth`
 - `check_words.py`: `pip install faster-whisper`, unless you bring your own transcripts
-- `make_m4b.py`: `ffmpeg`
+- `make_m4b.py` and `check_master.py`: `ffmpeg`
+- For PDFs: `pdftotext`, part of Poppler
 - An account with a text-to-speech provider
 
 The scripts only read and write inside the folder you start them from. Start them in your project folder.

@@ -27,6 +27,8 @@ Idris;Idrís;stress on the second syllable
 
 `written` is the form in the script and `spoken` is what the model gets to see. The story text itself never changes, so a better spelling later means editing one line. Record all names in short sentences as one cheap test and have the user approve it.
 
+Numbers and abbreviations work the same way. `audiobook-text-preparation` lists them in a second CSV, and `--names` takes both: `--names names.csv readings.csv`.
+
 ### 3. Directions
 
 A direction is a short list of attitudes for the model, such as `calm, warm, storytelling`. Derive it from the reading notes. Keep the narrator's base direction the same through the whole book and deviate only where a note calls for it. Put this in a config file:
@@ -55,6 +57,14 @@ Run the scripts from the folder that holds the project, and call them by their f
 The script groups pieces with the same direction inside a section into one job, because one long take sounds more even than many short ones. It keeps speech and a following tag ("...", he cried) in one piece. Recorded separately, the tag starts afresh and the seam is audible.
 
 Before you send anything, go through `jobs.json` and compare it with the notes. For stressed words and traps in `watch`, adjust the `text` of the piece by hand where the model needs help.
+
+**After a change to text, names or directions**, don't record everything again. Give the script all job files that were already recorded:
+
+```bash
+python scripts/build_jobs.py story.json --config voice.json --names names.csv --previous jobs.json --reuse reuse.csv --out jobs-2.json
+```
+
+`jobs-2.json` then holds only the pieces that are new or changed, and the price covers only those. The job numbers continue. `reuse.csv` says which old take belongs to which paragraph. Next time, name both files after `--previous`. If every piece of a paragraph can be reused, keep its finished WAV, because that one also holds the sentences you replaced later. The script compares what it wrote itself, so changes you made by hand in a job file don't cause a new recording, but they are not carried over into new pieces either. List a job file only if it was really recorded.
 
 ### 5. Price and approval
 

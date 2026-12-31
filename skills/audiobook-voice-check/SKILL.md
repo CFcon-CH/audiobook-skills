@@ -5,7 +5,7 @@ description: Checks recorded narration for the faults that voice models really m
 
 # Checking a narration
 
-Three scripts do the listening that machines are good at. What remains is a short list of places for a human ear. A clean report means that none of the known faults was found. It does not mean the reading is good, so never tell the user that a recording "sounds good" because of it.
+Four scripts do the listening that machines are good at. What remains is a short list of places for a human ear. A clean report means that none of the known faults was found. It does not mean the reading is good, so never tell the user that a recording "sounds good" because of it.
 
 Install once: `pip install numpy scipy`, plus `pip install praat-parselmouth` for the pitch check and `pip install faster-whisper` for the word check.
 
@@ -55,6 +55,8 @@ It transcribes every `<id>.wav` and lists each difference from the script with i
 
 Use `--transcripts folder/` if you already have transcripts as `<id>.txt`.
 
+Numbers and abbreviations often differ only in spelling ("1832" against "eighteen thirty-two"). Compare them with the readings list from `audiobook-text-preparation`.
+
 ## 3. Pitch and sentence endings
 
 ```bash
@@ -68,11 +70,24 @@ It splits each recording at its pauses and gives two kinds of hints:
 
 Expect many hints that are fine, because questions rise and characters may sound different. Compare each one with the text and the reading notes, then listen. An ending that stays level instead of rising is not found, so also listen to the last sentence of each paragraph. Run the script on one narrator at a time.
 
-## 4. Earlier corrections
+## 4. Level and pace
+
+```bash
+python scripts/check_balance.py paragraphs/*.wav --script story.json
+```
+
+It compares every paragraph with the median of all: `louder` and `quieter` from 2 dB, `faster` and `slower` from 12 percent. Pauses are left out. In 94 paragraphs of two finished stories nothing went beyond these limits, so a hit is worth a listen. Run it on one narrator at a time.
+
+- **Level:** usually a different take. Correct the volume of the whole paragraph, never inside a sentence. A whispered scene may be quieter on purpose.
+- **Pace:** compare with `pace` in the reading notes. A slow farewell is right, a hurried paragraph in a calm scene is not. A paragraph that is far too fast or slow may also have lost or repeated words, so look at the word check. If the pace is wrong, record it again and don't stretch the audio.
+
+Only whole paragraphs are measured. A single loud word is not found.
+
+## 5. Earlier corrections
 
 Go through `watch` in the reading script for each new or changed paragraph and check every item. A retake silently loses what was corrected before, and the listener notices.
 
-## 5. By ear, or marked for the user
+## 6. By ear, or marked for the user
 
 Scripts can't judge these. List the places with times:
 
