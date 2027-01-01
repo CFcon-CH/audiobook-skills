@@ -144,10 +144,13 @@ class Paths(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             if "argparse" not in text:
                 continue  # a module of the scripts, it only gets checked paths
-            helper = text[text.index("def safe_path"):].split("\n\n\n")[0]
-            scope = {"os": os, "sys": sys}
-            exec(helper, scope)
-            safe = scope["safe_path"]
+            if "def safe_path" in text:
+                helper = text[text.index("def safe_path"):].split("\n\n\n")[0]
+                scope = {"os": os, "sys": sys}
+                exec(helper, scope)
+                safe = scope["safe_path"]
+            else:  # taken over from the script beside it
+                safe = load(path.parent.parent.name, path.stem).safe_path
             with tempfile.TemporaryDirectory() as tmp:
                 root = os.path.realpath(tmp)
                 self.assertEqual(safe("a/1.wav", tmp), os.path.join(root, "a", "1.wav"))

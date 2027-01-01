@@ -39,6 +39,7 @@ Each works alone. The first delivers clean text. The next four pass one file alo
 | **The wrong word is stressed** | Ask which question each sentence answers, and mark at most one word that carries it. | The agent's reading, then your ear |
 | **You can't tell who is speaking** | Read the punctuation. Quotation marks separate character and narrator, down to two words in the middle of a speech. | The agent's reading, script points out marks that don't pair up |
 | **A name is stressed wrongly, just once** | Compare every occurrence of the name with all the others: length, level and pitch of the stressed syllable. A retake has to pass the same comparison. | Script points it out, your ear decides |
+| **The same name sounds different in the next book** | Keep the recordings of each name that you accepted. Every new one is measured against them before you hear it, and doubtful places come as one short file to listen to. | You accept the yardstick, script compares, your ear decides |
 | **Sentences end in the wrong place** | Say how each kind of sentence should close, and avoid the spellings that make a voice climb. A script points out endings that rise. | Script gives hints, your ear decides |
 | **A lament leaves you cold** | Find the passages that should move the listener, suggest how strongly, and change the direction only for those words. | The skill suggests, you choose each strength |
 | **Lines have lost their context** | Link every passage both ways: back to what it answers, and forward to what it prepares. | The agent's reading, then your ear |
@@ -128,7 +129,7 @@ Then ask, for example: *"Here is my story. Work out how it should be read and pr
 - Python 3.9 or newer. Six of the scripts need nothing else.
 - `check_audio.py` and `check_balance.py`: `pip install numpy scipy`
 - `replace_passage.py`: `pip install numpy`
-- `check_pitch.py` and `check_names.py`: `pip install numpy praat-parselmouth`
+- `check_pitch.py`, `check_names.py` and `keep_names.py`: `pip install numpy praat-parselmouth`
 - `check_words.py`: `pip install faster-whisper`, unless you bring your own transcripts. `check_names.py` needs it too, unless you give the times of the names
 - `check_continuity.py`: `pip install numpy scipy praat-parselmouth` and the skill `audiobook-voice-check` beside it, unless you compare without recordings
 - `make_m4b.py`, `check_master.py` and `check_release.py`: `ffmpeg`

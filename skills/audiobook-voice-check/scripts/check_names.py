@@ -4,6 +4,8 @@
 Finds a name that is stressed wrongly in one place and rightly everywhere else. Needs numpy and
 praat-parselmouth. Finding the names in the recording needs faster-whisper, unless you give --places.
 The names list needs a column "stress", for example 2/3: the second of three syllables.
+With --yardstick, every place is measured against accepted recordings of the same name by the same
+narrator, also from earlier books. keep_names.py collects them.
 The results are hints for the ear, not a verdict.
 """
 import argparse
@@ -18,6 +20,9 @@ import numpy as np
 
 STEP = 0.005
 MARGIN = 0.12
+ENOUGH = 3  # recordings of a name that make a yardstick
+SHORTEST = 0.04  # seconds. If the stressed syllable is usually shorter, its length says nothing
+LIFT = 2  # semitones. If the voice rises that much on the right syllable, the stress can be heard
 BANDS = [100, 300, 500, 750, 1050, 1400, 1800, 2300, 2900, 3700, 5000, 7000]
 
 
@@ -120,16 +125,16 @@ def align(short, long):
     cost = np.full((n, m), np.inf)
     back = np.zeros((n, m), int)
     cost[0] = d[0]
+    column = np.arange(m)
     for i in range(1, n):
-        for j in range(m):
-            # hold, step or skip one frame, each a little dearer than going along evenly
-            options = [(cost[i - 1, j] + 0.5, j)]
-            if j:
-                options.append((cost[i - 1, j - 1], j - 1))
-            if j > 1:
-                options.append((cost[i - 1, j - 2] + 0.5, j - 2))
-            value, back[i, j] = min(options)
-            cost[i, j] = value + d[i, j]
+        # skip, step or hold one frame. Going along evenly is the cheapest
+        options = np.full((3, m), np.inf)
+        options[0, 2:] = cost[i - 1, :-2] + 0.5
+        options[1, 1:] = cost[i - 1, :-1]
+        options[2] = cost[i - 1] + 0.5
+        pick = options.argmin(0)
+        back[i] = column - 2 + pick
+        cost[i] = options[pick, column] + d[i]
     j = int(np.argmin(cost[-1]))
     total, path = cost[-1, j] / n, [j]
     for i in range(n - 1, 0, -1):
@@ -220,6 +225,14 @@ def compare(rows, short, quiet, low):
     return out
 
 
+def against_yardstick(rows, short, quiet, low):
+    """Like compare, but the accepted recordings come from other sentences and other books.
+
+    There one value alone often differs without any fault, so two have to agree."""
+    return [why if len(why) > 1 and r["pitch"] < LIFT else []
+            for (r, _), why in zip(rows, compare(rows, short, quiet, low))]
+
+
 def find_places(a, names, folder):
     try:
         from faster_whisper import WhisperModel
@@ -263,6 +276,93 @@ def new_file(path, overwrite):
     return full
 
 
+def cut_out(places, folder, source):
+    """Curves of every place whose time is known: (place, curves, where it comes from)"""
+    import parselmouth
+    out, file, sound = [], None, None
+    for p in places:
+        if p[2] is None or p[3] is None:
+            continue
+        if p[1] != file:
+            file, sound = p[1], parselmouth.Sound(safe_path(p[1], folder)).convert_to_mono()
+        out.append((p, curves(sound, p[2], p[3]), source))
+    return out
+
+
+def verdicts(measured, a):
+    """Reasons for each measured place, and how it was compared.
+
+    measured: (place, features, source). The yardstick is used alone if it is large enough. If not, it joins
+    the other occurrences in this book."""
+    usual = [m[1]["ms"] for m in measured if m[2] == "yardstick"]
+    if len(usual) < ENOUGH:
+        rows = [(m[1], m[0][4]) for m in measured]
+        few = sum(not x for _, x in rows) < ENOUGH
+        return compare(rows, a.short, a.quiet, a.low), "few" if few else "book"
+    if np.median(usual) < SHORTEST * 1000:
+        return [[] for _ in measured], "short"
+    rows = [(m[1], m[2] != "yardstick") for m in measured]
+    return against_yardstick(rows, a.short, a.quiet, a.low), "yardstick"
+
+
+NOTES = {
+    "few": "fewer than 3 recordings to compare with, listen to each",
+    "short": "the stressed syllable of this name is usually too short to be measured, listen to each",
+}
+
+
+def check_name(name, stress, places, folder, kept, a):
+    """Report on one name. Returns the places that stand out and the number of places left for the ear."""
+    stressed, count = stress
+    print(f"\n{name}, stress on syllable {stressed} of {count}, {len(places)} times")
+    lost = [p for p in places if p[2] is None or p[3] is None]
+    for p in lost:
+        print(f"  {p[1]}  not found in the recording, listen")
+    by_ear = len(lost)
+    shots = cut_out(kept, a.yardstick, "yardstick") + cut_out(places, folder, "book")
+    # the yardstick alone serves as the pattern, if there is one
+    trusted = [src == "yardstick" if kept else not p[4] for p, _, src in shots]
+    measured = []
+    for (p, _, src), found in zip(shots, measure([x[1] for x in shots], count, trusted)):
+        if found:
+            measured.append((p, features(found, stressed), src))
+        elif src == "book":
+            print(f"  {p[1]}  {p[2]:.2f} s  the {count} syllables can't be told apart, listen")
+            by_ear += 1
+    reasons, how = verdicts(measured, a)
+    marked, mine = [], 0
+    for (p, r, src), why in zip(measured, reasons):
+        if src == "yardstick":
+            continue
+        mine += 1
+        if why:
+            marked.append(p)
+        print(f"  {p[1]}  {p[2]:.2f} s  {r['ms']:.0f} ms, {r['level']:+.1f} dB, {r['pitch']:+.1f} semitones"
+              + ("  retake" if p[4] else "") + (f"  CHECK: {'; '.join(why)}" if why else ""))
+    if a.yardstick and how in ("few", "book"):
+        print("  the yardstick has fewer than 3 usable recordings of this name, so this book was compared with itself")
+    if how in NOTES:
+        print("  " + NOTES[how])
+        by_ear += mine
+    return marked, by_ear
+
+
+def listening_file(path, marked, folder, kept, yardstick):
+    """Each marked place in its sentence, a short pause, then the first recording of the yardstick"""
+    import parselmouth
+    parts, rate = [], None
+    for name, file, start, end, _ in marked:
+        sound = parselmouth.Sound(safe_path(file, folder)).convert_to_mono()
+        rate = rate or sound.sampling_frequency
+        parts += [sound.extract_part(max(0, start - 1), min(sound.duration, end + 0.7)), 0.5]
+        first = next((k for k in kept if k[0] == name), None)
+        if first:
+            parts += [parselmouth.Sound(safe_path(first[1], yardstick)).convert_to_mono(), 1.2]
+    sounds = [parselmouth.Sound(np.zeros(int(p * rate)), rate) if isinstance(p, float) else
+              p if p.sampling_frequency == rate else p.resample(rate) for p in parts]
+    parselmouth.Sound(np.concatenate([x.values[0] for x in sounds]), rate).save(path, "WAV")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("script", nargs="?", help="reading script (JSON), not needed with --places")
@@ -270,6 +370,8 @@ def main():
     ap.add_argument("--audio", required=True, help="folder with the recordings")
     ap.add_argument("--places", help="CSV with name;file;start_s;end_s;retake instead of speech recognition")
     ap.add_argument("--save", help="write the places that were found, to correct them or to add a retake")
+    ap.add_argument("--yardstick", help="folder with accepted recordings of this narrator, see keep_names.py")
+    ap.add_argument("--listen", help="write a WAV with each marked place, followed by the yardstick")
     ap.add_argument("--language")
     ap.add_argument("--model", default="small", help="faster-whisper model name or folder")
     ap.add_argument("--short", type=float, default=60, help="percent of the usual strong time, higher finds more")
@@ -279,8 +381,8 @@ def main():
     a = ap.parse_args()
     if bool(a.script) == bool(a.places):
         ap.error("give either the reading script or --places")
-    if a.save:
-        new_file(a.save, a.overwrite)
+    for path in filter(None, (a.save, a.listen)):
+        new_file(path, a.overwrite)
     stress, unknown = load_stress(a.names)
     if unknown:
         print("No stress given, not checked:", ", ".join(unknown))
@@ -292,38 +394,19 @@ def main():
             w.writerow(["name", "file", "start_s", "end_s", "retake"])
             w.writerows([(n, p, *("" if t is None else f"{t:.2f}" for t in (s, e)), "yes" if x else "")
                          for n, p, s, e, x in places])
-    import parselmouth
-    sounds, hints, by_ear = {}, 0, 0
-    for name, (stressed, count) in stress.items():
-        mine, shots, rows = [p for p in places if p[0] == name], [], []
-        if not mine:
-            continue
-        print(f"\n{name}, stress on syllable {stressed} of {count}, {len(mine)} times")
-        for _, file, start, end, retake in mine:
-            if start is None or end is None:
-                print(f"  {file}  not found in the recording, listen")
-                by_ear += 1
-                continue
-            if file not in sounds:
-                sounds = {file: parselmouth.Sound(safe_path(file, folder)).convert_to_mono()}
-            shots.append((file, start, retake, curves(sounds[file], start, end)))
-        measured = measure([x[3] for x in shots], count, [not x[2] for x in shots])
-        for (file, start, retake, _), found in zip(shots, measured):
-            if not found:
-                print(f"  {file}  {start:.2f} s  the {count} syllables can't be told apart, listen")
-                by_ear += 1
-            else:
-                rows.append((file, start, retake, features(found, stressed)))
-        reasons = compare([(r[3], r[2]) for r in rows], a.short, a.quiet, a.low)
-        for (file, start, retake, r), why in zip(rows, reasons):
-            hints += bool(why)
-            print(f"  {file}  {start:.2f} s  {r['ms']:.0f} ms, {r['level']:+.1f} dB, {r['pitch']:+.1f} semitones"
-                  + ("  retake" if retake else "") + (f"  CHECK: {'; '.join(why)}" if why else ""))
-        if sum(not r[2] for r in rows) < 3:
-            print("  fewer than 3 recordings to compare with, listen to each")
-            by_ear += len(rows)
-    print(f"\n{len(places)} places, {hints} stand out, {by_ear} only by ear")
-    return 1 if hints or by_ear else 0
+    kept = read_places(os.path.join(a.yardstick, "yardstick.csv")) if a.yardstick else []
+    marked, by_ear = [], 0
+    for name, how in stress.items():
+        mine = [p for p in places if p[0] == name]
+        if mine:
+            found, ear = check_name(name, how, mine, folder, [k for k in kept if k[0] == name], a)
+            marked += found
+            by_ear += ear
+    print(f"\n{len(places)} places, {len(marked)} stand out, {by_ear} only by ear")
+    if a.listen and marked:
+        listening_file(safe_path(a.listen), marked, folder, kept, a.yardstick)
+        print(f"{a.listen}: {len(marked)} places to listen to")
+    return 1 if marked or by_ear else 0
 
 
 if __name__ == "__main__":
