@@ -408,5 +408,16 @@ class Skills(unittest.TestCase):
                 self.assertTrue((path.parent / name).exists(), f"{path}: {name}")
 
 
+class Rhythms(unittest.TestCase):
+    def test_every_pattern_fills_its_bar(self):
+        text = (ROOT / "skills/oriental-music/references/rhythms.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| ([^|]+) \| `([DTStk_-]+)` \|", text, re.M)
+        self.assertEqual(len(rows), 15)
+        for name, pattern in rows:
+            self.assertEqual(len(pattern), 8 if "2/4" in name else 16, name)
+        for name, pattern in re.findall(r"^\| ([^|]+) \| `([DT· ]+)` \|", text, re.M):
+            self.assertEqual(len(pattern.split()), 8, name)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -8,7 +8,7 @@
     {
       "name": "audiobook-skills",
       "source": "./",
-      "description": "Five skills for making audiobooks with AI voices: text preparation, reading direction, recording, voice check, mix and packaging."
+      "description": "Six skills: five for making audiobooks with AI voices (text preparation, reading direction, recording, voice check, mix and packaging) and one for oriental music."
     }
   ]
 }

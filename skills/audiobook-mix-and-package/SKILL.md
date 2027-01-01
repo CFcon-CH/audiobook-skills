@@ -21,6 +21,8 @@ The values were settled by ear on several finished stories with one listener. Th
 - **Sound effects:** ask first. Ambient noise can disturb a pure reading.
 - **Rights:** use your own instruments, licensed loops or music that you may use. A reference track shows a mood, so never copy its audio.
 
+For oriental music, `oriental-music` adds rhythms, maqam and instruments. The values here still decide what goes under the voice.
+
 Make a sample of about a minute that contains the start of the story and one change of mood. Have it approved before scoring the whole story.
 
 ## Mix and master

@@ -2,11 +2,11 @@
 
 **Audiobooks that sound read, not generated.**
 
-A voice model can pronounce every word and still miss the story. It stresses the wrong word, lifts its voice where a sentence should come to rest, and reads an answer as if it had never heard the question. These five skills teach an AI agent to do what a good narrator does before opening their mouth: read to the last page, understand, and only then speak.
+A voice model can pronounce every word and still miss the story. It stresses the wrong word, lifts its voice where a sentence should come to rest, and reads an answer as if it had never heard the question. Five skills teach an AI agent to do what a good narrator does before opening their mouth: read to the last page, understand, and only then speak. A sixth knows how oriental music is built, for stories that need it and for music of its own.
 
 They grew out of several hours of German audiobook and one very attentive listener. They work with [Claude Code](https://code.claude.com) and other agents that read `SKILL.md` files.
 
-## The five skills
+## The six skills
 
 | | Skill | Its part |
 | --- | --- | --- |
@@ -15,8 +15,9 @@ They grew out of several hours of German audiobook and one very attentive listen
 | 3 | [`audiobook-recording`](skills/audiobook-recording/SKILL.md) | **Record.** Turns those notes into jobs for a voice model, with names, directions and a price you approve first. |
 | 4 | [`audiobook-voice-check`](skills/audiobook-voice-check/SKILL.md) | **Listen.** Searches the recording for the faults that voice models really make. |
 | 5 | [`audiobook-mix-and-package`](skills/audiobook-mix-and-package/SKILL.md) | **Finish.** Settles music beneath the voice and binds it all into an audiobook with chapters and cover. |
+| 6 | [`oriental-music`](skills/oriental-music/SKILL.md) | **Compose.** Plans and checks oriental instrumental music: rhythms, maqam, form, and whole albums without a gap. |
 
-Each works alone. The first delivers clean text. The others pass one file along, the reading script.
+Each works alone. The first delivers clean text. The next four pass one file along, the reading script. The music skill stands on its own.
 
 ## What they set right
 
@@ -54,14 +55,26 @@ Punctuation is the author's own reading direction. The skills turn every mark in
 
 The rules and examples are in [`punctuation.md`](skills/audiobook-reading-direction/references/punctuation.md).
 
+## They know how oriental music is built
+
+A scale and a drum loop don't make oriental music. The sixth skill grew out of an album of ten pieces, and from what a listener heard in it:
+
+- **Drums that carry.** Skeletons and filled variants of maqsum, baladi, saidi, malfuf, ayoub and more, and the measured accents of a Howara dabke.
+- **Melodies that sit on the beat.** Short phrases, long notes on the strong strokes, and far less repetition.
+- **Maqam instead of chords.** Real quarter tones, one shared melody that every player ornaments, and a resting note that moves.
+- **Transitions that don't stumble.** How to get from fast to slow without slowing down under running drums.
+- **Honest marks.** Every rule says whether it comes from a source, from a measurement or from our own work.
+
+Under a narrator, the calm rules of the mixing skill come first. The patterns are in [`rhythms.md`](skills/oriental-music/references/rhythms.md).
+
 ## What they leave to you
 
 - **The voice.** You bring your own account with a voice provider. The skills send nothing there and spend no credits.
-- **The music.** They don't compose, and they don't control a DAW or mastering software. They give starting values for level and loudness.
+- **The sound of the music.** They plan and check music, but they bring no instruments or samples, and they don't control a DAW or mastering software. For the mix they give starting values for level and loudness.
 - **The last word.** No script knows whether a reading is moving. Very short faults, under about half a second, and endings that merely stay level can also slip through.
 - **The rights.** Make sure that you may use the text and the music, and say that the voice is AI-generated when you share the result.
 
-The experience comes from German recordings with ElevenLabs Eleven v4. The method should travel well. Spelling tricks and numbers may need a new ear in other languages and with other models.
+The experience with voices comes from German recordings with ElevenLabs Eleven v4. The method should travel well. Spelling tricks and numbers may need a new ear in other languages and with other models.
 
 ## Install
 
@@ -74,7 +87,7 @@ In Claude Code:
 
 For any other agent, copy the folders you need from `skills/` into its skills folder.
 
-Then ask, for example: *"Here is my story. Work out how it should be read and prepare the recording."*
+Then ask, for example: *"Here is my story. Work out how it should be read and prepare the recording."* Or: *"Plan a dabke of five minutes, and start with eight bars of drums."*
 
 ## Requirements
 
