@@ -1,17 +1,21 @@
 ---
 name: oriental-music
-description: Composes, checks and revises oriental instrumental music from the Arabic and Turkish traditions, with maqam, iqa, darbuka, dabke and belly dance rhythms, for a single piece, a seamless album or the music of a story. Use it when someone wants Middle Eastern or oriental music, asks for darbuka patterns or a maqam, or says that the drums sound empty, the melody and the beat don't fit together, everything repeats, or it doesn't sound oriental enough.
+description: Composes, checks and revises oriental instrumental music from the Arabic, Turkish and Persian traditions, with maqam, iqa, darbuka, dabke and belly dance rhythms, a planned climax, breaks and regional styles (Egyptian, Levantine, Iraqi, Gulf, Maghreb, Turkish, Persian), for a single piece, a seamless album or the music of a story. Use it when someone wants Middle Eastern or oriental music, asks for darbuka patterns, a maqam or the style of one country, or says that the drums sound empty, the melody and the beat don't fit together, everything repeats, or it doesn't sound oriental enough.
 ---
 
 # Oriental music
 
-"Oriental" stands here for the instrumental music of the Arabic and Turkish traditions. These are living traditions with many regional styles, and this skill covers only a part of them.
+"Oriental" stands here for the instrumental music of the Arabic, Turkish and Persian traditions. These are living traditions with many regional styles, and this skill covers only a part of them.
 
 The rules carry a mark:
 
 - **[S]** found in a source, listed at the end
 - **[M]** measured in recordings or played loops
 - **[W]** a working rule from making one album of ten pieces with one listener
+- **[G]** general knowledge that was not checked against a source
+- **[q]** a weak source only
+
+Check [G] and [q] against a recording before important work.
 
 The workflow, the section on measuring and the table of faults have no marks. They are working rules too.
 
@@ -21,10 +25,12 @@ The skill delivers the plan, the notes and the checks. You need your own instrum
 
 ## Workflow
 
-1. **Settle the character.** Dance (dabke, belly dance), a calm walking pace, or free. Not every piece needs drums all the way through.
-2. **Ask for a reference.** If a recording is legally available to you, measure its tempo, accents, density, breaks and form (section 6). Take over the way it is made, never its sound, samples, melody or words.
-3. **Build in steps.** First eight bars of drums alone, and have them judged. Then short melodies, then the whole piece.
-4. **Measure and deliver.** Give time marks, name the instruments of each section and say what is still uncertain.
+1. **Settle the style.** If a country or a regional style is named, read `references/countries.md` and take rhythm, maqam, instruments and form from the same recipe. If none is named, go on with the character.
+2. **Settle the character.** Dance (dabke, belly dance), a calm walking pace, or free. Not every piece needs drums all the way through.
+3. **Ask for a reference.** If a recording is legally available to you, measure its tempo, accents, density, breaks and form (section 6). Take over the way it is made, never its sound, samples, melody or words.
+4. **Draw the curve of tension.** Give each section a level from 1 to 10 before you compose (section 5).
+5. **Build in steps.** First eight bars of drums alone, and have them judged. Then short melodies, then the whole piece.
+6. **Measure and deliver.** Give time marks, name the instruments of each section and say what is still uncertain.
 
 If the music goes under a narrator, other rules come first: see the last section.
 
@@ -53,6 +59,7 @@ The most important ones:
 - A maqam is a path through groups of notes (ajnas), not just a scale. The next jins begins on the ghammaz, and that is also where it modulates. [S]
 - Really tune the quarter tones (Rast, Bayati, Saba). Hijaz alone in equal temperament soon sounds like a cliché. [W]
 - Change only at the borders of sections and return at the end. Close stepwise down to the tonic. [S, W]
+- Notes and ajnas of every maqam in the MaqamWorld index, tuning in cents, and paths that build tension: read `references/maqam.md` before you choose or tune one. Don't write a scale from memory.
 
 ## 4. Playing together
 
@@ -77,6 +84,13 @@ The most important ones:
 
 **Calm piece** [W]: a free solo over a drone, little or no percussion, room to breathe between the phrases.
 
+**Tension, climax, breaks and variation:** read `references/tension.md` before you plan any piece longer than a sketch. The most important points [W]:
+
+- A valley follows each rise, each peak is higher than the one before, and the highest comes only once, at about 75 to 90 % of the length.
+- Move one or two levers per section, such as register, density or instruments. All of them together only at the climax.
+- Something new always follows a break. A running dabke has no stops.
+- Each return of a theme changes exactly one thing that can be heard.
+
 **Seamless album, openings with sounds of nature, mastering:** read `references/album.md`.
 
 ## 6. Measure
@@ -99,6 +113,8 @@ The most important ones:
 | The groove wobbles | Single sixteenths stick out | Keep the odd sixteenths evenly quiet |
 | The chords repeat | The resting note never moves, the refrain is always the same | Let the resting note move, vary the refrain |
 | A transition trips over itself | Slowing down under running drums, two tempos at once | Silence the drums, start the new pulse afresh |
+| It never arrives anywhere | No climax, or everything is loud from the start | Draw the curve, save register, instruments and claps for the peak |
+| It could come from anywhere | Rhythm, maqam and instruments from different regions | One recipe from `references/countries.md` |
 | All pieces sound alike | The same instruments, rhythm and plan | Plan instruments and drums for each piece |
 
 ## Music under a narrator
@@ -111,4 +127,4 @@ The rules above are for music that is listened to on its own. Under a voice, the
 - Wimmer and Gómez 2019, on melody and drum strokes in [Turkish makam music](https://acris.aalto.fi/ws/portalfiles/portal/102373762/Wimmer_Go_mez.pdf)
 - Wikipedia on [dabke](https://en.wikipedia.org/wiki/Dabke)
 - Oud for Guitarists on [modulation](https://oudforguitarists.com/learn-modulations-taqasim-from-compositions/)
-- The sources for the drum patterns are in `references/rhythms.md`
+- The sources for the drum patterns are in `references/rhythms.md`, those for tuning, tension and countries in the `maqam.md`, `tension.md` and `countries.md` next to it
