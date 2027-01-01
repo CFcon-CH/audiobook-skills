@@ -708,6 +708,19 @@ class Rhythms(unittest.TestCase):
         for name, pattern in re.findall(r"^\| ([^|]+) \| `([DT· ]+)` \|", text, re.M):
             self.assertEqual(len(pattern.split()), 8, name)
 
+    def test_regional_patterns_fill_their_metre(self):
+        text = (ROOT / "skills/oriental-music/references/countries.md").read_text(encoding="utf-8")
+        lengths = [len(pattern) for pattern in re.findall(r"`([DTKGtk_-]{8,})`", text)]
+        # Nubian, Jurjina 10/8, Khaleeji twice, Chaabi with its counter layer, Karsilama 9/8
+        self.assertEqual(lengths, [16, 20, 8, 8, 24, 24, 18])
+
+    def test_maqam_table_is_complete(self):
+        text = (ROOT / "skills/oriental-music/references/maqam.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| (?!Maqam|---)([^|]+) \| ([^|]+) \| ([^|]+) \|$", text, re.M)
+        self.assertEqual(len(rows), 38)
+        scales = [re.match(r"(?:[A-G][b#½]? ?){7,8}(?=,|\(|$| |\|)", notes) for _, notes, _ in rows]
+        self.assertGreaterEqual(sum(map(bool, scales)), 31)
+
 
 if __name__ == "__main__":
     unittest.main()

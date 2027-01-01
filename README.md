@@ -28,7 +28,7 @@ They grew out of several hours of German audiobook and one very attentive listen
 | 6 | [`audiobook-production-manager`](skills/audiobook-production-manager/SKILL.md) | **Keep track.** A logbook of takes, approvals, costs and open points, so that the next session or the next agent goes on exactly where the last one stopped. |
 | 7 | [`audiobook-continuity-check`](skills/audiobook-continuity-check/SKILL.md) | **Stay the same.** Compares the volumes of a series: names, voices, characters, the sound of the narrator, musical motifs. |
 | 8 | [`audiobook-release-check`](skills/audiobook-release-check/SKILL.md) | **Let go.** Proves that the book is complete, that rights and metadata are in order and that the files meet the rules of the platform. |
-| 9 | [`oriental-music`](skills/oriental-music/SKILL.md) | **Compose.** Plans and checks oriental instrumental music: rhythms, maqam, form, and whole albums without a gap. |
+| 9 | [`oriental-music`](skills/oriental-music/SKILL.md) | **Compose.** Plans and checks oriental instrumental music: rhythms, maqam, tension and climax, the styles of different countries, and whole albums without a gap. |
 
 Each works alone. The first delivers clean text. The next four pass one file along, the reading script. The production manager, the continuity check and the release check read the files of the others and add what one chapter alone can't show. The music skill stands on its own.
 
@@ -92,15 +92,18 @@ A good narrator stays calm for an hour and then, for one sentence, breaks your h
 
 ## They know how oriental music is built
 
-A scale and a drum loop don't make oriental music. The sixth skill grew out of an album of ten pieces, and from what a listener heard in it:
+A scale and a drum loop don't make oriental music. The music skill grew out of an album of ten pieces, and from what a listener heard in it:
 
 - **Drums that carry.** Skeletons and filled variants of maqsum, baladi, saidi, malfuf, ayoub and more, and the measured accents of a Howara dabke.
 - **Melodies that sit on the beat.** Short phrases, long notes on the strong strokes, and far less repetition.
 - **Maqam instead of chords.** Real quarter tones, one shared melody that every player ornaments, and a resting note that moves.
+- **Every maqam, with its notes.** All 43 names in the index of MaqamWorld, with their ajnas, the degree where they modulate, and the tuning in cents where a source gives it.
+- **A climax that is earned.** A curve of tension before the first note, one highest point late in the piece, and breaks after which something new always happens.
+- **Egypt isn't Turkey.** Rhythms, scales, instruments and forms for Egypt, the Levant, Iraq, the Gulf, Yemen, the Maghreb, Turkey and Iran, and a full plan for an Egyptian stage piece.
 - **Transitions that don't stumble.** How to get from fast to slow without slowing down under running drums.
-- **Honest marks.** Every rule says whether it comes from a source, from a measurement or from our own work.
+- **Honest marks.** The rules are marked: from a source, measured, from our own work, or not checked yet.
 
-Under a narrator, the calm rules of the mixing skill come first. The patterns are in [`rhythms.md`](skills/oriental-music/references/rhythms.md).
+Under a narrator, the calm rules of the mixing skill come first. The patterns are in [`rhythms.md`](skills/oriental-music/references/rhythms.md), the scales in [`maqam.md`](skills/oriental-music/references/maqam.md), the countries in [`countries.md`](skills/oriental-music/references/countries.md).
 
 ## What they leave to you
 
@@ -122,7 +125,7 @@ In Claude Code:
 
 For any other agent, copy the folders you need from `skills/` into its skills folder.
 
-Then ask, for example: *"Here is my story. Work out how it should be read and prepare the recording."* Or: *"Plan a dabke of five minutes, and start with eight bars of drums."*
+Then ask, for example: *"Here is my story. Work out how it should be read and prepare the recording."* Or: *"Plan a dabke of five minutes, and start with eight bars of drums."* Or: *"I need four minutes of Egyptian music for a stage. Draw the curve of tension first."*
 
 ## Requirements
 
