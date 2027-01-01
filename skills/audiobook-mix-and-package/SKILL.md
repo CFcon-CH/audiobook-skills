@@ -69,6 +69,8 @@ python scripts/check_master.py "The Well.m4b" "The Well.mp3" --master master.wav
 
 It reads every file to the end and reports loudness, true peak, length and chapters. The defaults are -18 LUFS, give or take 1 LU, and a true peak of at most -1 dBTP. Set `--target` and `--max-peak` to the rules of the platform. It changes nothing. If the peak is too high, lower the limiter ceiling in the master by the difference, export again and package again. Don't turn down the finished file.
 
+Before you publish or hand over, `audiobook-release-check` proves that nothing is missing and looks at rights and platform rules.
+
 Say honestly that the voice is AI-generated when the audiobook is shared. Many platforms require it.
 
 ## Delivery

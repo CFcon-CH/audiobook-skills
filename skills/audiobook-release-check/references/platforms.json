@@ -1,0 +1,58 @@
+{
+  "checked": "2027-01-01",
+  "platforms": {
+    "acx": {
+      "name": "ACX (Audible, Amazon)",
+      "ai_voice": "no",
+      "ai_note": "Narration must be by a human unless otherwise authorized. Ask ACX before you upload.",
+      "formats": ["mp3"], "sample_rate": 44100, "min_kbps": 192, "max_minutes": 120, "same_channels": true,
+      "rms": [-23, -18], "max_peak": -3, "max_noise": -60,
+      "cover": {"formats": ["jpg", "jpeg", "png", "tif", "tiff"], "min": 2400, "square": true, "max_mb": 8},
+      "by_hand": ["Opening credits name title, author and narrator. Closing credits make clear that the book ends.",
+                  "Title and author are readable on the cover."],
+      "sources": ["https://help.acx.com/s/article/acx-audio-submission-requirements",
+                  "https://help.acx.com/s/article/cover-art-requirements"]
+    },
+    "google": {
+      "name": "Google Play Books",
+      "ai_voice": "yes",
+      "ai_note": "Choose \"Synthesized voice\" for the narrator.",
+      "formats": ["mp3", "m4a", "aac", "flac", "wav"], "min_kbps_mono": 128, "min_kbps_stereo": 256,
+      "cover": {"formats": ["jpg", "jpeg", "png"], "min": 1024, "max": 7200},
+      "by_hand": ["The whole book lasts between 5 minutes and 100 hours.",
+                  "WAV and FLAC: 16 bit, at least 44.1 kHz. MP3 and AAC: constant bit rate preferred."],
+      "sources": ["https://support.google.com/books/partner/answer/3424254",
+                  "https://support.google.com/books/partner/answer/9261664"]
+    },
+    "spotify": {
+      "name": "Spotify for Authors",
+      "ai_voice": "yes",
+      "ai_note": "Tick \"This audiobook uses digital voice narration\". Spotify names Google Play Books and ElevenLabs \"and more\" as providers, so ask first if yours is another one.",
+      "formats": ["mp3", "flac", "wav"], "sample_rate": 44100, "min_kbps": 192, "max_minutes": 120, "same_channels": true,
+      "rms": [-24, -14], "max_noise": -60,
+      "cover": {"formats": ["png", "jpg", "jpeg"], "recommended": 3000, "square": true},
+      "by_hand": ["Opening and closing credits are files of their own. The closing credits say that the book ends.",
+                  "A sample lasts at most 5 minutes and holds no music and no credits."],
+      "sources": ["https://support.spotify.com/us/authors/article/uploading-audiobooks/",
+                  "https://support.spotifycdn.com/pdf/SFA%20Metadata_Asset%20Guide_2024.pdf",
+                  "https://support.spotify.com/us/authors/article/digital-voice-narration/"]
+    },
+    "kobo": {
+      "name": "Kobo Writing Life",
+      "ai_voice": "yes",
+      "ai_note": "Enter \"Synthesised voice\" (male, female or unspecified) as the narrator.",
+      "formats": ["mp3"], "max_mb": 200, "max_mb_total": 2000,
+      "cover": {"formats": ["png", "jpg", "jpeg"], "recommended": 600, "max_mb": 5},
+      "by_hand": ["The audiobook has a 13-digit ISBN of its own.", "Each file becomes one chapter. Its name is shown to listeners."],
+      "sources": ["https://kobowritinglife.zendesk.com/hc/articles/360059385511",
+                  "https://kobowritinglife.zendesk.com/hc/en-us/articles/10563450280475"]
+    },
+    "voices": {
+      "name": "Voices by INaudio (formerly Findaway Voices)",
+      "ai_voice": "no",
+      "ai_note": "AI narration is taken only as an unchanged package from Google Play Books, ElevenLabs or Spoken Press. A mix of your own is not such a package.",
+      "by_hand": ["Audio rules were not on the page that we read. Look them up."],
+      "sources": ["https://voicessupport.inaudio.com/en/articles/3219456"]
+    }
+  }
+}

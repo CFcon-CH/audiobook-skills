@@ -48,10 +48,10 @@ def analyse(level, pitch, step, pause):
     return out
 
 
-def measure(path, pause):
+def track(path, step=0.01):
+    """Level in dB and pitch in Hz, every 10 ms. Pitch is 0 where there is no voice."""
     import parselmouth
     sound = parselmouth.Sound(path)
-    step = 0.01
     times = np.arange(0, sound.duration, step)
     intensity = sound.to_intensity(100, step)
     level = np.array([intensity.get_value(t) for t in times])
@@ -59,7 +59,11 @@ def measure(path, pause):
     f0 = sound.to_pitch(step, 60, 450)
     pitch = np.array([f0.get_value_at_time(t) for t in times])
     pitch[np.isnan(pitch)] = 0
-    return analyse(level, pitch, step, pause)
+    return level, pitch
+
+
+def measure(path, pause):
+    return analyse(*track(path), 0.01, pause)
 
 
 def main():

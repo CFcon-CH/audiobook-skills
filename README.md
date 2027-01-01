@@ -4,11 +4,11 @@
 
 **Audiobooks that sound read, not generated.**
 
-A voice model can pronounce every word and still miss the story. It stresses the wrong word, lifts its voice where a sentence should come to rest, and reads an answer as if it had never heard the question. Five skills teach an AI agent to do what a good narrator does before opening their mouth: read to the last page, understand, and only then speak. A sixth knows how oriental music is built, for stories that need it and for music of its own.
+A voice model can pronounce every word and still miss the story. It stresses the wrong word, lifts its voice where a sentence should come to rest, and reads an answer as if it had never heard the question. Five skills teach an AI agent to do what a good narrator does before opening their mouth: read to the last page, understand, and only then speak. Three more keep a long production together, from the first approved price to the last check before release. A ninth knows how oriental music is built, for stories that need it and for music of its own.
 
 They grew out of several hours of German audiobook and one very attentive listener. They work with [Claude Code](https://code.claude.com) and other agents that read `SKILL.md` files.
 
-## The six skills
+## The nine skills
 
 | | Skill | Its part |
 | --- | --- | --- |
@@ -17,9 +17,12 @@ They grew out of several hours of German audiobook and one very attentive listen
 | 3 | [`audiobook-recording`](skills/audiobook-recording/SKILL.md) | **Record.** Turns those notes into jobs for a voice model, with names, directions and a price you approve first. |
 | 4 | [`audiobook-voice-check`](skills/audiobook-voice-check/SKILL.md) | **Listen.** Searches the recording for the faults that voice models really make. |
 | 5 | [`audiobook-mix-and-package`](skills/audiobook-mix-and-package/SKILL.md) | **Finish.** Settles music beneath the voice and binds it all into an audiobook with chapters and cover. |
-| 6 | [`oriental-music`](skills/oriental-music/SKILL.md) | **Compose.** Plans and checks oriental instrumental music: rhythms, maqam, form, and whole albums without a gap. |
+| 6 | [`audiobook-production-manager`](skills/audiobook-production-manager/SKILL.md) | **Keep track.** A logbook of takes, approvals, costs and open points, so that the next session or the next agent goes on exactly where the last one stopped. |
+| 7 | [`audiobook-continuity-check`](skills/audiobook-continuity-check/SKILL.md) | **Stay the same.** Compares the volumes of a series: names, voices, characters, the sound of the narrator, musical motifs. |
+| 8 | [`audiobook-release-check`](skills/audiobook-release-check/SKILL.md) | **Let go.** Proves that the book is complete, that rights and metadata are in order and that the files meet the rules of the platform. |
+| 9 | [`oriental-music`](skills/oriental-music/SKILL.md) | **Compose.** Plans and checks oriental instrumental music: rhythms, maqam, form, and whole albums without a gap. |
 
-Each works alone. The first delivers clean text. The next four pass one file along, the reading script. The music skill stands on its own.
+Each works alone. The first delivers clean text. The next four pass one file along, the reading script. The production manager, the continuity check and the release check read the files of the others and add what one chapter alone can't show. The music skill stands on its own.
 
 ## What they set right
 
@@ -57,6 +60,17 @@ Punctuation is the author's own reading direction. The skills turn every mark in
 
 The rules and examples are in [`punctuation.md`](skills/audiobook-reading-direction/references/punctuation.md).
 
+## They hold a long production together
+
+One chapter fits into one session. A book doesn't, and a series even less.
+
+- **Nobody has to remember.** Every take, every approval in the user's own words and every price limit goes into a logbook that only grows. `status` names the next step, `check` finds files that were moved or changed.
+- **A change reaches everything it touches.** Replace one sentence, and voice, mix, master and package of that chapter count as outdated until they are made again.
+- **No old take by mistake.** A recording is used again only if text, voice, model, settings and direction are the same and the take was approved.
+- **Nothing is overwritten by accident.** If a result exists already, the scripts stop.
+- **Volume 4 against volume 1.** The narrator's own first volume is the yardstick, not a table of limits.
+- **Rights before decibels.** The release check asks who owns the text, the voice, the music and the cover, and whether the platform accepts an AI voice at all. Its platform rules carry a date and a link to the official page.
+
 ## They know how oriental music is built
 
 A scale and a drum loop don't make oriental music. The sixth skill grew out of an album of ten pieces, and from what a listener heard in it:
@@ -74,7 +88,7 @@ Under a narrator, the calm rules of the mixing skill come first. The patterns ar
 - **The voice.** You bring your own account with a voice provider. The skills send nothing there and spend no credits.
 - **The sound of the music.** They plan and check music, but they bring no instruments or samples, and they don't control a DAW or mastering software. For the mix they give starting values for level and loudness.
 - **The last word.** No script knows whether a reading is moving. Very short faults, under about half a second, and endings that merely stay level can also slip through.
-- **The rights.** Make sure that you may use the text and the music, and say that the voice is AI-generated when you share the result.
+- **The rights.** The release check asks for proof, but it can't judge it, and it is no legal advice. Make sure that you may use the text and the music, and say that the voice is AI-generated when you share the result.
 
 The experience with voices comes from German recordings with ElevenLabs Eleven v4. The method should travel well. Spelling tricks and numbers may need a new ear in other languages and with other models.
 
@@ -93,12 +107,13 @@ Then ask, for example: *"Here is my story. Work out how it should be read and pr
 
 ## Requirements
 
-- Python 3.9 or newer. Five of the scripts need nothing else.
+- Python 3.9 or newer. Six of the scripts need nothing else.
 - `check_audio.py` and `check_balance.py`: `pip install numpy scipy`
 - `replace_passage.py`: `pip install numpy`
 - `check_pitch.py` and `check_names.py`: `pip install numpy praat-parselmouth`
 - `check_words.py`: `pip install faster-whisper`, unless you bring your own transcripts. `check_names.py` needs it too, unless you give the times of the names
-- `make_m4b.py` and `check_master.py`: `ffmpeg`
+- `check_continuity.py`: `pip install numpy scipy praat-parselmouth` and the skill `audiobook-voice-check` beside it, unless you compare without recordings
+- `make_m4b.py`, `check_master.py` and `check_release.py`: `ffmpeg`
 - For PDFs: `pdftotext`, part of Poppler
 - An account with a text-to-speech provider
 

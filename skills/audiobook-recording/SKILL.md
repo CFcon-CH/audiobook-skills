@@ -5,6 +5,8 @@ description: Turns a story with reading notes into text-to-speech recordings tha
 
 # Recording an audiobook with a voice model
 
+If the production has more than one chapter or session, keep its logbook with `audiobook-production-manager` from the start: every price, take and approval. Before a new volume of a series, compare its lists with the earlier ones, see `audiobook-continuity-check`.
+
 The input is a reading script as described in `audiobook-reading-direction`. If there is none, make one first. Recording without it is the most expensive way to find out what the text means.
 
 The examples use ElevenLabs Eleven v4, where most of this was learned. The method applies to other models, but the exact spelling tricks do not. Read `references/model-behaviour.md` before you write directions or respell names.
