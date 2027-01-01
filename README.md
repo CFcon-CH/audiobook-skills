@@ -1,5 +1,7 @@
 # Audiobook skills
 
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=CFcon-CH_audiobook-skills&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=CFcon-CH_audiobook-skills)
+
 **Audiobooks that sound read, not generated.**
 
 A voice model can pronounce every word and still miss the story. It stresses the wrong word, lifts its voice where a sentence should come to rest, and reads an answer as if it had never heard the question. Five skills teach an AI agent to do what a good narrator does before opening their mouth: read to the last page, understand, and only then speak. A sixth knows how oriental music is built, for stories that need it and for music of its own.
