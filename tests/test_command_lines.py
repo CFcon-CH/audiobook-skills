@@ -15,6 +15,7 @@ from unittest import mock
 
 import numpy as np
 
+import test_scripts
 from test_scripts import EXAMPLE, ROOT, SOURCE, load, tool
 
 RATE = 44100
@@ -288,6 +289,7 @@ class VoiceCheck(Folder):
     balance = load("audiobook-voice-check", "check_balance")
     pitch = load("audiobook-voice-check", "check_pitch")
     names = load("audiobook-voice-check", "check_names")
+    keep = load("audiobook-voice-check", "keep_names")
 
     def test_wording(self):
         self.write("s.json", {"paragraphs": [{"id": "1", "text": "He came."}, {"id": "2", "text": "He left."}]})
@@ -378,6 +380,57 @@ class VoiceCheck(Folder):
         self.write("p3.csv", "name;file;start_s;end_s;retake\n" + "".join(
             f"Marek;1.wav;0.2;0.57;{x}\n" for x in ("", "", "", "")) + "Marek;8.wav;0.2;0.5;\n")
         self.check(self.names, "--places", "p3.csv", *options, code=mock.ANY, says="5 times")
+
+    def name_files(self):
+        """Marek, rightly stressed in three pitches, and once with the weight on the first syllable"""
+        voice = test_scripts.Names()
+        voice.np = np
+        for file, *syllables in (("old/1", (0.1, -2, 140), (0.18, -1, 142)), ("old/2", (0.1, -2, 140), (0.19, -1, 145)),
+                                 ("old/3", (0.1, -2, 140), (0.2, -1, 148)), ("new/good", (0.1, -2, 140), (0.19, -1, 143)),
+                                 ("new/wrong", (0.16, 0, 160), (0.05, -13, 140))):
+            self.sound(file + ".wav", voice.word(*syllables), rate=22050)
+        self.sound("new/flat.wav", np.concatenate([gap(0.3), tone(0.37, 140.0, 0.1), gap(0.3)]))
+        self.write("n.csv", "written;spoken;stress\nMarek;Marék;2/2\n")
+        self.write("old.csv", "name;file;start_s;end_s\n" + "".join(f"Marek;{n}.wav;0.25;0.6\n" for n in (1, 2, 3)))
+        self.write("new.csv", "name;file;start_s;end_s\nMarek;good.wav;0.25;0.6\nMarek;wrong.wav;0.25;0.6\n")
+
+    def test_names_against_the_yardstick(self):
+        self.name_files()
+        accept = ("--audio", "old", "--yardstick", "y", "--words", "yes", "--level", "confirmed")
+        new = ("--places", "new.csv", "--names", "n.csv", "--audio", "new", "--yardstick", "y")
+        self.write("one.csv", "name;file;start_s;end_s\nMarek;1.wav;0.25;0.6\nMarek;2.wav;;\n")
+        self.check(self.keep, "one.csv", *accept, says=["2.wav  no time given", "1 kept, 1 in y"])
+        self.check(self.names, *new, code=1, says=["fewer than 3 usable", "compared with itself"])
+        self.check(self.keep, "old.csv", *accept, "--first", says=["1.wav at 0.25 s  is kept already", "2 kept, 3 in y"])
+        rows = pathlib.Path("y/yardstick.csv").read_text(encoding="utf-8").splitlines()
+        self.assertEqual([r.split(";")[1] for r in rows[1:]], ["marek-02.wav", "marek-03.wav", "marek-01.wav"])
+        self.assertIn(";0.25;0.60;confirmed;yes;2.wav at 0.25 s", rows[1])
+        text = self.check(self.names, *new, "--listen", "l.wav", code=1, says=["1 stand out, 0 only by ear", "l.wav: 1 places"])
+        self.assertEqual([x.split()[0] for x in text.splitlines() if "CHECK" in x], ["wrong.wav"])
+        self.assertNotIn("marek-0", text)
+        self.assertGreater(os.path.getsize("l.wav"), 2 * RATE)
+        self.check(self.names, *new, "--listen", "l.wav", code=1, says="exists already")
+
+    def test_yardstick_that_cannot_judge(self):
+        self.name_files()
+        self.write("y/yardstick.csv", "name;file;start_s;end_s\n" + "Marek;wrong.wav;0.25;0.6\n" * 3 + "Marek;flat.wav;0.3;0.67\n")
+        for n in ("wrong", "flat"):
+            shutil.copy(f"new/{n}.wav", f"y/{n}.wav")
+        new = ("--names", "n.csv", "--audio", "new", "--yardstick", "y")
+        self.check(self.names, "--places", "new.csv", *new, code=1, says=["usually too short", "0 stand out, 2 only by ear"])
+        # a name that has no yardstick yet, in recordings with different sample rates
+        self.write("n.csv", "written;spoken;stress\nTamas;Tamás;2/2\n")
+        self.sound("new/low.wav", tone(1, 140.0, 0.1, rate=16000), rate=16000)
+        self.names.listening_file("l.wav", [("Tamas", "good.wav", 0.3, 0.67, False), ("Tamas", "low.wav", 0.3, 0.6, False)], "new", [], "y")
+        self.assertGreater(os.path.getsize("l.wav"), 2 * RATE)
+
+    def test_yardstick_stays_small_and_whole(self):
+        self.name_files()
+        self.write("many.csv", "name;file;start_s;end_s\n" + "".join(f"Marek;1.wav;{0.2 + n / 100};0.6\n" for n in range(13)))
+        accept = ("--audio", "old", "--yardstick", "y", "--words", "yes", "--level", "accepted")
+        self.check(self.keep, "many.csv", *accept, says=["left out, 12 are enough", "12 kept, 12 in y"])
+        os.remove("y/yardstick.csv")
+        self.check(self.keep, "many.csv", *accept, code=1, says="but not in its list")
 
     def test_syllables_without_voice(self):
         level, voice = np.zeros(20), np.zeros(20)

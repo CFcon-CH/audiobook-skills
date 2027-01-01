@@ -31,6 +31,8 @@ Idris;Idrís;stress on the second syllable
 
 An approved test does not make every later sentence right. The same spelling can come out with a different stress in one place of the book. Add a column `stress` (`2/2` is the second of two syllables), and `audiobook-voice-check` compares every occurrence of a name with all the others. `build_jobs.py` ignores the column.
 
+Keep one names list for all books of a series, and keep the accepted recordings of each name as well. `audiobook-voice-check` files them per narrator and measures every later recording against them (section 5 there).
+
 Numbers and abbreviations work the same way. `audiobook-text-preparation` lists them in a second CSV, and `--names` takes both: `--names names.csv readings.csv`.
 
 ### 3. Directions

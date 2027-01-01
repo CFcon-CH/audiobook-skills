@@ -1,11 +1,11 @@
 ---
 name: audiobook-voice-check
-description: Checks recorded narration for the faults that voice models really make before anyone has to listen to all of it - missing, added or wrong words, single sentences that sound tinny or far away, endings that rise where they should fall, passages at the wrong pitch, clicks, clipping, dropouts and earlier corrections lost in a retake, and names whose stress differs from one occurrence to the next. Use it after every TTS recording of an audiobook, story or long narration, before mixing or delivery, and whenever a listener reports a click, a dull or "blechern" sentence, a sudden change in sound, a name stressed wrongly in one place, or a word that is not in the text.
+description: Checks recorded narration for the faults that voice models really make before anyone has to listen to all of it - missing, added or wrong words, single sentences that sound tinny or far away, endings that rise where they should fall, passages at the wrong pitch, clicks, clipping, dropouts and earlier corrections lost in a retake, and names whose stress differs from one occurrence to the next or from the recordings of that name the user has already accepted, also across several books. Use it after every TTS recording of an audiobook, story or long narration, before mixing or delivery, and whenever a listener reports a click, a dull or "blechern" sentence, a sudden change in sound, a name stressed wrongly in one place, or a word that is not in the text.
 ---
 
 # Checking a narration
 
-Five scripts do the listening that machines are good at. What remains is a short list of places for a human ear. A clean report means that none of the known faults was found. It does not mean the reading is good, so never tell the user that a recording "sounds good" because of it.
+Five check scripts do the listening that machines are good at. What remains is a short list of places for a human ear. A clean report means that none of the known faults was found. It does not mean the reading is good, so never tell the user that a recording "sounds good" because of it.
 
 The sound, level and pitch checks read WAV with 16, 24 or 32 bit and 32-bit float. Install once: `pip install numpy scipy`, plus `pip install praat-parselmouth` for the pitch and name checks and `pip install faster-whisper` for the word check and for finding the names.
 
@@ -129,6 +129,41 @@ python scripts/check_names.py --places places.csv --names names.csv --audio para
 ```
 
 A retake is compared with the accepted recordings and never counts as a yardstick itself. If it is marked, don't deliver it. If it isn't, compare its three values with the accepted ones by eye, then listen: does the voice lift or lean on the right syllable? If you can't listen, tell the user that the stress is measured but not heard.
+
+### One yardstick for every book
+
+Inside one book the occurrences can only be compared with each other. If all of them are wrong in the same way, or if the next volume says the name differently, nothing stands out. So keep the recordings of each name that the user has accepted, and measure everything new against them before anyone listens.
+
+**Keep what was accepted.** Save the places with `--save`, delete every line that was not accepted or stood out, and file the rest:
+
+```bash
+python scripts/keep_names.py accepted.csv --audio paragraphs/ --yardstick yardstick/narrator-1 --level confirmed --words "2027-01-01: that is how it should sound"
+```
+
+It cuts each name out with a little room around it and writes `yardstick.csv` in that folder. The original recordings aren't touched.
+
+- **One folder per narrator.** The recordings of one voice are no measure for another.
+- **Only the user accepts.** `confirmed` means that they judged the name itself, `accepted` that they approved the recording without mentioning the name. Keep their own words. Never file something because it measured well.
+- **Three recordings at least, twelve at most.** One is not enough, because the end of a sentence or a call changes pitch and length a lot. Take them from different books and different places in the sentence.
+- **Put the best example first** with `--first`. It is the one that is played for comparison.
+- **Titles and loan words too,** not only the names of people.
+
+**Measure a new recording against it:**
+
+```bash
+python scripts/check_names.py story.json --names names.csv --audio paragraphs/ --language en --yardstick yardstick/narrator-1 --save places.csv --listen names.wav
+```
+
+`names.wav` holds each marked place in its sentence, a short pause, and then the best example. That is what the user gets to hear, not a table.
+
+Recordings from other books and sentences differ more than those within one chapter. So one value alone is no mark here, two have to agree. And if the voice rises by 2 semitones or more on the right syllable, the stress can be heard, and nothing is marked. We set both rules on our own recordings: 268 places of 33 names from finished audiobooks, each measured against the other kept recordings of its name. With one value alone, 76 would have been marked. With both rules it was 8. The stress error and the rejected retake from above are still marked, the second rejected retake still isn't. Nobody outside this production has confirmed the limits.
+
+- With fewer than three usable recordings in the yardstick, the script says so and compares the book with itself, as above.
+- If the stressed syllable of a name is usually strong for less than 40 ms, its length says nothing. The script leaves that name to the ear.
+- A vowel that is a little too long is not found. Neither is a fault that the whole yardstick shares.
+- A passage full of feeling shifts the pitch. Listen before you call it a fault.
+
+**If a name is wrong, record the whole passage again,** from pause to pause, and never cut the name alone into the old sentence. We tried that, and the listener heard the cut. Name the price first, measure the retake against the yardstick, and file it once the user has accepted it.
 
 ## 6. Earlier corrections
 

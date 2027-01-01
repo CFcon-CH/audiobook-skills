@@ -50,6 +50,8 @@ Run the script from the folder that holds the project, and call it by its full p
 
 This is the cheapest moment. A wrong line in a names list costs nothing now and a whole volume later. Best of all, start a new volume with copies of the lists of the last one.
 
+The lists show whether a name is meant to be spoken the same way. Whether it really is, only the sound tells. For that, measure each new volume against the accepted recordings of its names: `check_names.py --yardstick` in `audiobook-voice-check`, section 5.
+
 A character may change. If a boy has grown up by volume 3, that belongs into the story and into `accepted`, not into a correction.
 
 ## 3. Measure after you record
