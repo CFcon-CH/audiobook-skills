@@ -1,6 +1,6 @@
 ---
 name: audiobook-reading-direction
-description: Works out how a text should be read aloud before any voice records it. Reads the whole story for meaning, reads the punctuation to find who speaks each line and where the voice pauses, rises or rests, links each passage to what came before and what it sets up, then writes a reading note per paragraph (mood, pace, pauses, the word that carries the sense). Use it whenever someone wants to narrate, voice or record a story, book, chapter or script with text-to-speech or a human reader, says a TTS reading sounds flat, monotone, glued together or wrongly stressed, mixes up who is speaking, or asks where to put emphasis, even if they never say "reading direction".
+description: Works out how a text should be read aloud before any voice records it. Reads the whole story for meaning, reads the punctuation to find who speaks each line and where the voice pauses, rises or rests, links each passage to what came before and what it sets up, then writes a reading note per paragraph (mood, pace, pauses, the word that carries the sense). Finds laments, pleas, prayers and words of comfort on its own, suggests how strongly each should move the listener and lets the user choose. Use it whenever someone wants to narrate, voice or record a story, book, chapter or script with text-to-speech or a human reader, says a TTS reading sounds flat, monotone, without feeling, glued together or wrongly stressed, mixes up who is speaking, or asks where to put emphasis, even if they never say "reading direction".
 ---
 
 # Reading direction for audiobooks
@@ -63,7 +63,41 @@ Write notes that describe the scene, not only an emotion. "He asks for his life 
 
 Read `references/reading-craft.md` before you write the notes. It covers sentence melody, pauses, tension, characters and the mistakes listeners noticed.
 
-### 5. Check the notes
+### 5. Find the passages that should move the listener
+
+This step is not optional. A lament read in the calm base tone leaves the listener outside. Nothing is recorded before the text was searched for such passages and the user has decided each one.
+
+**Find them by reading, not by searching for words.** You know the story by now. Look for:
+
+- **Invocations:** "O you ...", "light of my eyes", a prayer, words to someone dead or to fate
+- **Laments, pleas and fear of death** in direct speech
+- **Verse that mourns** and love songs
+- **Words of comfort** and counsel given out of love
+- **Narrated sentences** in which someone weeps, grieves or says farewell
+
+Reports, descriptions, quarrels, mockery and teachings without suffering don't belong here, even if they hold an "O".
+
+**Suggest a strength for each.** Look at what is said, not at how loud it is:
+
+| Strength | For | Effect |
+| --- | --- | --- |
+| `moving` | Comfort, wise counsel, tenderness | Soft and touched, the voice stays close to its usual pitch |
+| `heartrending` | Lament, fear of death, grief, also quiet grief, mourning verse, love songs | Close to tears, the voice rises |
+
+**Mark them in the script.** Give each passage a part of its own and split a narration part if only one of its sentences is meant:
+
+```json
+{"type": "speech", "speaker": "Mara", "text": "\"O my child, do not leave me!\"",
+ "feeling": {"suggested": "heartrending", "why": "she begs him to live, and knows that he can't", "strength": ""}}
+```
+
+Then set `"feelings_checked": true` at the top of the script, also if you found none. The flag says that someone looked.
+
+**Ask the user.** Show every passage with its place, your suggestion and the reason, and let them choose `moving`, `heartrending` or `calm`. One answer may cover a whole group ("all laments heartrending"), but don't fill in `strength` without an answer. If they are unsure, record two or three of the passages in both strengths, one after the other, each with a few seconds of what comes before (`--both` in `audiobook-recording`). That costs little and settles the question by ear.
+
+Everything around these passages stays calm. That is what makes them work.
+
+### 6. Check the notes
 
 Save the result as a reading script (format below) and run:
 
@@ -73,7 +107,7 @@ python scripts/check_reading.py story.json --source original.txt --markdown stor
 
 Run the scripts from the folder that holds the project, and call them by their full path. They only read and write inside that folder, so that a wrong path or paragraph id can't touch anything else.
 
-It confirms that the wording, the punctuation and the case still match the source, that parts add up to their paragraph, that every paragraph has a note and that every stress phrase really occurs in the text. It also writes a readable version for the user.
+It confirms that the wording, the punctuation and the case still match the source, that parts add up to their paragraph, that every paragraph has a note, that the moving passages were looked for and decided, and that every stress phrase really occurs in the text. It also writes a readable version for the user.
 
 **Changes that the user wants**, such as one style of quotation marks or a corrected misprint, have to be approved one by one and not waved through. Let the script list them:
 
@@ -91,7 +125,7 @@ Then check by eye:
 - Do more than about half the paragraphs have a stressed word? Then remove the weaker ones.
 - Does each peak have a quiet stretch before and after it?
 
-### 6. Show it, then test a sample
+### 7. Show it, then test a sample
 
 Give the user the overview from step 2, the character hints and a few typical notes. Have a sample of two to four minutes recorded before the whole text. Choose one that holds calm narration, a dialogue and a difficult name.
 
@@ -106,6 +140,7 @@ UTF-8 JSON. The other audiobook skills in this collection read the same file. `e
   "title": "The Well at the Edge of Town",
   "language": "en",
   "overview": "What the story is about, turning points, returning phrases.",
+  "feelings_checked": true,
   "characters": {"Mara": "Tired, dry humour. Firm once she has the key."},
   "paragraphs": [
     {
@@ -129,7 +164,7 @@ UTF-8 JSON. The other audiobook skills in this collection read the same file. `e
 }
 ```
 
-`section` groups paragraphs that are recorded together. `type` is `title`, `narration`, `speech` or `verse`. `pause_after` is in seconds.
+`section` groups paragraphs that are recorded together. `type` is `title`, `narration`, `speech` or `verse`. `pause_after` is in seconds. A part that should move the listener also has `feeling`, see step 5.
 
 ## Next step
 

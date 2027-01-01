@@ -6,10 +6,30 @@ Observed with ElevenLabs Eleven v4 in German, over several hours of finished aud
 
 - Put them in square brackets at the start: `[calm, warm, storytelling] It was once...`
 - Words that worked for narration: calm, warm, low, soft, slow, hushed, storytelling.
-- One direction per job. A direction in the middle of a text works for a single emotional line.
+- One direction per job. A direction in the middle of a text works for a single emotional line, see "Moving passages".
 - `low` together with `cold, firm` made a female narrator sound male. Use normal pitch for stern characters.
 - Asking for a deep voice changes little or swings between takes. Accept a hint of depth.
 - Exclamation marks, `[emphasized]` and strong emotions quickly turn euphoric.
+
+## Moving passages
+
+From 39 laments, invocations and words of comfort in five German stories with two voices. One listener approved a sample of three passages in both strengths. The judgement on the others was still open when this was written. The rest is measured, not heard.
+
+| Strength | Direction | For |
+| --- | --- | --- |
+| moving | `soft, slow, tender, moved, sorrowful` | Comfort, counsel. For narrated sentences add `storytelling` at the end. |
+| | `slow, tender, loving, deeply moved, warm` | Comfort, warmer |
+| heartrending | `slow, heartbroken, pleading, trembling voice, close to tears` | Lament, fear of death, verse, love song |
+| | `crying, heartbroken, trembling voice` | Speech under tears |
+| | `slow, humble, praying, heartbroken, trembling voice, close to tears` | Prayer |
+| | `slow, heartbroken, sorrowful, trembling voice, close to tears, storytelling` | Narrated sentence |
+
+- **Change the direction inside the job**, right before the quotation mark: `[calm, soft, sad, storytelling] She wept and called: [slow, heartbroken, pleading] "O my child!" [calm, soft, sad, storytelling] No one answered.`
+- **The effect comes from pitch and the sound of the voice, not from pace.** Against the earlier calm reading, heartrending passages were about 1.8 semitones higher (from -1.1 to +5.4), moving ones stayed at the same pitch and were 1.4 dB quieter. The length hardly changed, and the longest pauses even became shorter. So don't slow the audio down or lengthen pauses to add feeling.
+- The shortest jobs had about 80 characters, the longest lasted about 65 s.
+- Of 37 passages, 34 were clean in the first take, two in the second and one in the third.
+- A broken voice blurs endings ("hage" instead of "habe"). Compare every passage with the text. The recogniser raises many false alarms here, so listen to what it reports.
+- Commas around an old genitive to structure it gave long pauses and another meaning. The original punctuation was better. Where the model added an "um", a semicolon instead of the comma helped.
 
 ## Pauses
 

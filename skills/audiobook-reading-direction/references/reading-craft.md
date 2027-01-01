@@ -16,6 +16,7 @@ What makes a reading sound like a person telling a story. Items marked *(tested)
 ## 1. Calm is the base
 
 - Tension and feeling appear only where the story causes them. Afterwards the voice returns to calm. *(tested)*
+- Where the story does cause them, calm is not enough. A lament, a plea or an "O light of my eyes" has to reach the listener. Our listener missed exactly that in readings that were calm throughout. *(tested)*
 - Calm does not mean uniform. Vary pitch, pace and volume slightly from sentence to sentence. A narrow pitch range on its own was heard as monotone. *(tested)*
 - Understate. A cruel order given casually is colder than one that is shouted.
 - The milder version of an effect usually wins. Test listeners in [1] preferred values near the lower end, and our listener did too.
