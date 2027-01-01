@@ -24,13 +24,18 @@ def safe_path(path, base="."):
     return full
 
 
+def open_text(path):
+    """A text file of the project, with or without a byte order mark. The line ends stay as the CSV reader needs them."""
+    return open(safe_path(path), encoding="utf-8-sig", newline="")
+
+
 def read_json(path):
-    with open(safe_path(path), encoding="utf-8-sig") as f:
+    with open_text(path) as f:
         return json.load(f)
 
 
 def read_rows(path):
-    with open(safe_path(path), encoding="utf-8-sig", newline="") as f:
+    with open_text(path) as f:
         return [{k: (v or "").strip() for k, v in r.items() if k} for r in csv.DictReader(f, delimiter=";")]
 
 
