@@ -122,6 +122,15 @@ class Release(Folder):
         self.assertEqual(self.tool.check_platform(wav, rules["platforms"]["google"]), [])
         self.assertIn("one file per chapter is needed", self.tool.check_platform({**wav, "chapters": []}, strict)[-1])
 
+    def test_levels(self):
+        import numpy as np
+        loud = np.full(44100 * 3, 0.5)
+        self.sound("steps.wav", np.concatenate([loud, loud[:22050] * 0.001, loud[:11025] * 0]), rate=44100)
+        rms, peak, quiet = self.tool.levels("steps.wav", 44100)
+        self.assertAlmostEqual(rms, 20 * np.log10(0.5) + 10 * np.log10(3 / 3.75), places=1)
+        self.assertAlmostEqual(peak, -6.02, places=1)
+        self.assertAlmostEqual(quiet, -66, delta=0.5)
+
     def test_rules(self):
         self.release(code=2, platforms=["nowhere"], says="no rules for nowhere. Known are: acx")
         rules = self.tool.read_json(self.tool.RULES)

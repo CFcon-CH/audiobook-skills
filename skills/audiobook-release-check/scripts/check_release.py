@@ -7,6 +7,7 @@ import argparse
 import csv
 import datetime
 import json
+import math
 import os
 import re
 import subprocess
@@ -51,13 +52,17 @@ def probe(path):
             "width": picture.get("width", 0), "height": picture.get("height", 0)}
 
 
-def levels(path):
-    """RMS, peak and the quietest half second in dB."""
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-nostdin", "-i", path, "-map", "0:a:0",
-                        "-af", "astats=length=0.5:measure_perchannel=none", "-f", "null", "-"],
+def levels(path, rate):
+    """RMS, peak and the quietest half second in dB, measured in windows of half a second."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", path, "-map", "0:a:0", "-af",
+                        f"asetnsamples=n={rate // 2}:p=0,astats=metadata=1:reset=1:measure_perchannel=none"
+                        ":measure_overall=RMS_level+Peak_level+Number_of_samples,ametadata=mode=print:file=-", "-f", "null", "-"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    find = lambda name: float(re.search(rf"{name} dB: (\S+)", r.stderr)[1])
-    return find("RMS level"), find("Peak level"), find("RMS trough")
+    of = lambda name: [float(x) for x in re.findall(rf"Overall\.{name}=(\S+)", r.stdout)]
+    rms, peaks, sizes = of("RMS_level"), of("Peak_level"), of("Number_of_samples")
+    power = sum(10 ** (x / 10) * n for x, n in zip(rms, sizes)) / sum(sizes)
+    # the last window is shorter, so it counts for the whole but not as the quietest
+    return 10 * math.log10(max(power, 1e-20)), max(peaks), min(rms[:-1] or rms)
 
 
 def check_text(book):
@@ -193,7 +198,7 @@ def check_sound(path, info, rule):
     if info["mb"] > rule.get("max_mb", 10 ** 9):
         out.append(f"{path}: {info['mb']:.0f} MB, at most {rule['max_mb']}")
     if "rms" in rule:
-        rms, peak, noise = levels(safe_path(path))
+        rms, peak, noise = levels(safe_path(path), info["rate"])
         low, high = rule["rms"]
         if not low <= rms <= high:
             out.append(f"{path}: RMS {rms:.1f} dB, allowed are {low} to {high}")
