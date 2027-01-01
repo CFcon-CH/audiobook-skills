@@ -128,13 +128,13 @@ Measure every retaken sentence that holds a name before the user hears it. Put t
 python scripts/check_names.py --places places.csv --names names.csv --audio paragraphs/
 ```
 
-A retake is compared with the accepted recordings and never counts as a yardstick itself. If it is marked, don't deliver it. If it isn't, compare its three values with the accepted ones by eye, then listen: does the voice lift or lean on the right syllable? If you can't listen, tell the user that the stress is measured but not heard.
+A retake is compared with the accepted recordings and never counts as a yardstick itself. If it is marked, don't deliver it as corrected. Listen to it, or play it to the user as a doubtful take. If it isn't, compare its three values with the accepted ones by eye, then listen: does the voice lift or lean on the right syllable? If you can't listen, tell the user that the stress is measured but not heard.
 
 ### One yardstick for every book
 
 Inside one book the occurrences can only be compared with each other. If all of them are wrong in the same way, or if the next volume says the name differently, nothing stands out. So keep the recordings of each name that the user has accepted, and measure everything new against them before anyone listens.
 
-**Keep what was accepted.** Save the places with `--save`, delete every line that was not accepted or stood out, and file the rest:
+**Keep what was accepted.** Save the places with `--save`, delete every line that was not accepted, or that stood out and that the user has not heard yet, and file the rest:
 
 ```bash
 python scripts/keep_names.py accepted.csv --audio paragraphs/ --yardstick yardstick/narrator-1 --level confirmed --words "2027-01-01: that is how it should sound"
@@ -145,7 +145,8 @@ It cuts each name out with a little room around it and writes `yardstick.csv` in
 - **One folder per narrator.** The recordings of one voice are no measure for another.
 - **Only the user accepts.** `confirmed` means that they judged the name itself, `accepted` that they approved the recording without mentioning the name. Keep their own words. Never file something because it measured well.
 - **Three recordings at least, twelve at most.** One is not enough, because the end of a sentence or a call changes pitch and length a lot. Take them from different books and different places in the sentence.
-- **Put the best example first** with `--first`. It is the one that is played for comparison.
+- **Put the best example first** with `--first`. It is the one that is played for comparison, so it has to be `confirmed`.
+- **The majority is no proof.** The reading that occurs most often may only stand in as the best example. Play it to the user before anything is judged against it. In our production the usual reading of one name was wrong, and the place that stood out was the right one.
 - **Titles and loan words too,** not only the names of people.
 
 **Measure a new recording against it:**
@@ -154,16 +155,28 @@ It cuts each name out with a little room around it and writes `yardstick.csv` in
 python scripts/check_names.py story.json --names names.csv --audio paragraphs/ --language en --yardstick yardstick/narrator-1 --save places.csv --listen names.wav
 ```
 
-`names.wav` holds each marked place in its sentence, a short pause, and then the best example. That is what the user gets to hear, not a table.
+`names.wav` holds each marked place in its sentence, a short pause, and then the best example. That is what the user gets to hear, not a table. The voice rises at the beginning of a sentence and falls after "said", so compare with an example from a similar place in the sentence whenever there is one.
 
 Recordings from other books and sentences differ more than those within one chapter. So one value alone is no mark here, two have to agree. And if the voice rises by 2 semitones or more on the right syllable, the stress can be heard, and nothing is marked. We set both rules on our own recordings: 268 places of 33 names from finished audiobooks, each measured against the other kept recordings of its name. With one value alone, 76 would have been marked. With both rules it was 8. The stress error and the rejected retake from above are still marked, the second rejected retake still isn't. Nobody outside this production has confirmed the limits.
 
+**A mark means "play this to the user", never "record it again".** A stricter version of this measurement marked 9 of 619 places in five audiobooks that were already accepted. The user listened to all nine, and the name was wrong in none of them. In one, the best example was. So expect false alarms, and don't spend anything on a mark alone.
+
+**What the user says goes back into the yardstick:**
+
+- **The marked place is right:** file it with `--level confirmed`, even if it was filed as `accepted` before. From then on, a place that is no weaker than this one isn't marked any more. This rule was set with the same nine places, so it is not proven on others. The known stress error is still found.
+- **The place is wrong:** record the passage again, as described below.
+- **The best example is wrong:** take it out, together with every recording of that name that nobody has confirmed by itself. Then file a right one with `--first`, and play all occurrences of the name to the user again.
+
+```bash
+python scripts/keep_names.py --wrong Marek --yardstick yardstick/narrator-1
+```
+
 - With fewer than three usable recordings in the yardstick, the script says so and compares the book with itself, as above.
 - If the stressed syllable of a name is usually strong for less than 40 ms, its length says nothing. The script leaves that name to the ear.
-- A vowel that is a little too long is not found. Neither is a fault that the whole yardstick shares.
+- A vowel that is a little too long is not found. Neither is a fault that the whole yardstick shares, nor a missing rise of the voice where length and level are right.
 - A passage full of feeling shifts the pitch. Listen before you call it a fault.
 
-**If a name is wrong, record the whole passage again,** from pause to pause, and never cut the name alone into the old sentence. We tried that, and the listener heard the cut. Name the price first, measure the retake against the yardstick, and file it once the user has accepted it.
+**If the user finds a name wrong, record the whole passage again,** from pause to pause, and never cut the name alone into the old sentence. We tried that, and the listener heard the cut. Name the price first, measure the retake against the yardstick, and file it once the user has accepted it.
 
 ## 6. Earlier corrections
 
