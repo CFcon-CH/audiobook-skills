@@ -122,7 +122,7 @@ def main():
     table = os.path.join(folder, "yardstick.csv")
     if a.wrong:
         drop_wrong(a.wrong, load(table), folder)
-        return 0
+        return
     if not (a.places and a.audio and a.words and a.level):
         ap.error("give the places, --audio, --words and --level, or --wrong")
     if a.first and a.level != "confirmed":
@@ -132,8 +132,7 @@ def main():
     new = add(read_places(a.places), rows, a, folder)
     save(table, rows)
     print(f"{len(new)} kept, {len(rows)} in {a.yardstick}")
-    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
