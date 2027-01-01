@@ -40,6 +40,7 @@ Each works alone. The first delivers clean text. The next four pass one file alo
 | **You can't tell who is speaking** | Read the punctuation. Quotation marks separate character and narrator, down to two words in the middle of a speech. | The agent's reading, script points out marks that don't pair up |
 | **A name is stressed wrongly, just once** | Compare every occurrence of the name with all the others: length, level and pitch of the stressed syllable. A retake has to pass the same comparison. | Script points it out, your ear decides |
 | **Sentences end in the wrong place** | Say how each kind of sentence should close, and avoid the spellings that make a voice climb. A script points out endings that rise. | Script gives hints, your ear decides |
+| **A lament leaves you cold** | Find the passages that should move the listener, suggest how strongly, and change the direction only for those words. | The skill suggests, you choose each strength |
 | **Lines have lost their context** | Link every passage both ways: back to what it answers, and forward to what it prepares. | The agent's reading, then your ear |
 | **A sentence suddenly sounds tinny** | Measure it. The frequencies above about 8 kHz are missing. Then search everything else for the same fault. | Script finds it |
 | **"..., he cried" sounds glued on** | Keep speech and the words that follow it in one breath and one take. | Script builds the jobs |
@@ -78,6 +79,15 @@ One chapter fits into one session. A book doesn't, and a series even less.
 - **Nothing is overwritten by accident.** If a result exists already, the scripts stop.
 - **Volume 4 against volume 1.** The narrator's own first volume is the yardstick, not a table of limits.
 - **Rights before decibels.** The release check asks who owns the text, the voice, the music and the cover, and whether the platform accepts an AI voice at all. Its platform rules carry a date and a link to the official page.
+
+## They know when calm is not enough
+
+A good narrator stays calm for an hour and then, for one sentence, breaks your heart.
+
+- **They look for it.** Before anything is recorded, the reading skill finds the laments, pleas, prayers and words of comfort by reading the story, not by searching for words.
+- **You choose.** For each passage it suggests a strength and says why: *moving* or *heartrending*. You decide, and you can hear both first.
+- **No recording without it.** As long as one passage is open, no job is built.
+- **Everything around it stays quiet.** The direction changes right before the words it is for, and the whole passage is spoken in one breath.
 
 ## They know how oriental music is built
 

@@ -134,7 +134,18 @@ A retake is compared with the accepted recordings and never counts as a yardstic
 
 Go through `watch` in the reading script for each new or changed paragraph and check every item. A retake silently loses what was corrected before, and the listener notices.
 
-## 7. By ear, or marked for the user
+## 7. Moving passages
+
+Laments, pleas, prayers and words of comfort are marked under `feeling` in the reading script, with the strength the user chose. Whether such a passage moves anyone can't be measured. So check what can go wrong, and leave the rest to the ear.
+
+- **Wording first.** A voice close to tears blurs endings and small words. Compare each of these passages with the text, also if the rest of the chapter was clean.
+- **Expect hints that are intended.** In our recordings a heartrending passage was about 2 semitones higher than the calm reading, in one case more than 5. So `pitch jump` is no fault there. A moving passage may be about 1.5 dB quieter.
+- **No difference at all is a finding too.** If a heartrending passage has the same pitch and sound as the sentences around it, the direction probably didn't take effect. Record it again.
+- **Check the way back.** The sentence after the passage has to be calm again.
+- **Match the level** to the surroundings before the passage goes into its place.
+- **Let the user compare.** If there is an earlier reading, put old and new one after the other into one file, with a few seconds of what comes before. Say that you have measured and not heard it.
+
+## 8. By ear, or marked for the user
 
 Scripts can't judge these. List the places with times:
 

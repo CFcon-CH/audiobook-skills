@@ -101,7 +101,7 @@ class ReadingScript(Folder):
     def test_all_faults_at_once(self):
         part = {"type": "narration", "text": "He said: »Go."}
         good = {"pace": "calm", "sense": "x", "stress": ["*Go*"]}
-        self.write("s.json", {"paragraphs": [
+        self.write("s.json", {"feelings_checked": True, "paragraphs": [
             {"id": "1", "text": "He said: »Go.", "parts": [part], "reading": good},
             {"id": "1", "text": "Go.", "parts": [], "reading": {"pace": "calm", "stress": ["Go"]}},
             {"id": "2", "text": "Go.", "parts": [{"type": "song", "text": "Go."}], "reading": good}]})
@@ -142,7 +142,7 @@ class Recording(Folder):
     replace = load("audiobook-recording", "replace_passage")
 
     def test_jobs(self):
-        self.write("s.json", {"paragraphs": [
+        self.write("s.json", {"feelings_checked": True, "paragraphs": [
             {"id": "1", "parts": [{"type": "verse", "text": "Ina sang of 3 roses."}]},
             {"id": "2", "parts": [{"type": "narration", "text": "Ina left."}]},
             {"id": "3", "parts": [{"type": "speech", "speaker": "Ina", "text": "»Well.«"}]}]})

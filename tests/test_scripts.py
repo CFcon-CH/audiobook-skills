@@ -603,6 +603,98 @@ class Skills(unittest.TestCase):
                 self.assertTrue((path.parent / name).exists(), f"{path}: {name}")
 
 
+def feeling(kind, text, strength="", speaker=None, **more):
+    return {"type": kind, "speaker": speaker, "text": text,
+            "feeling": {"suggested": "heartrending", "why": "she begs for him", "strength": strength, **more}}
+
+
+def told(text):
+    return {"type": "narration", "text": text}
+
+
+class MovingPassages(unittest.TestCase):
+    CFG = {"narration": "calm"}
+
+    def texts(self, *parts, **cfg):
+        script = {"paragraphs": [{"id": "1", "parts": list(parts)}]}
+        return [j["text"] for j in jobs.build(script, {**self.CFG, **cfg}, {"Ina": "Éna"})]
+
+    def test_passage_is_one_breath_with_its_sentences(self):
+        made = self.texts(told("The gate fell shut. Ina wept and called:"),
+                          feeling("speech", "“O my child!”", "heartrending", "Ina", direction="crying"),
+                          told("No one answered. Night came."))
+        self.assertEqual(made, ["[calm] The gate fell shut.\n\nNight came.",
+                                "[calm] Éna wept and called: [crying] “O my child!” [calm] No one answered."])
+
+    def test_directions_by_strength_and_teller(self):
+        self.assertEqual(self.texts(feeling("narration", "She wept.", "moving")),
+                         ["[soft, slow, tender, moved, sorrowful, storytelling] She wept."])
+        self.assertEqual(self.texts(feeling("verse", "O night,", "moving"), feeling("verse", "O star.", "heartrending"),
+                                    feelings={"moving": "tender", "heartrending": "broken"}),
+                         ["[tender] O night, [broken] O star."])
+        self.assertEqual(self.texts(feeling("speech", "“O night,", "moving"), feeling("speech", "O star.”", "moving"),
+                                    feelings={"moving": "tender"}), ["[tender] “O night, O star.”"])
+
+    def test_calm_choice_changes_nothing(self):
+        plain = {"type": "speech", "speaker": None, "text": "“O night!”"}
+        self.assertEqual(self.texts(feeling("speech", "“O night!”", "calm"), told("she said.")),
+                         self.texts(plain, told("she said.")))
+
+    def test_tag_stays_with_its_own_speech(self):
+        made = self.texts({"type": "speech", "speaker": None, "text": "“Go,”"}, told("he said."),
+                          feeling("speech", "“O father!”", "moving"), feelings={"moving": "tender"})
+        self.assertEqual(made, ["[calm] “Go,” he said.", "[tender] “O father!”"])
+
+    def test_two_passages(self):
+        cfg = {"feelings": {"moving": "tender"}}
+        one, two = (feeling("speech", x, "moving") for x in ("“O night,”", "“take me!”"))
+        self.assertEqual(self.texts(one, told("she sang,"), two, **cfg), ["[tender] “O night,” [calm] she sang, [tender] “take me!”"])
+        self.assertEqual(self.texts(one, told("she sang. She waited."), two, **cfg),
+                         ["[tender] “O night,” [calm] she sang.", "[calm] She waited. [tender] “take me!”"])
+
+    def test_nothing_is_planned_before_the_choice(self):
+        def run(script, *options):
+            with tempfile.TemporaryDirectory() as tmp:
+                pathlib.Path(tmp, "s.json").write_text(json.dumps(script), encoding="utf-8")
+                pathlib.Path(tmp, "v.json").write_text(json.dumps(self.CFG), encoding="utf-8")
+                r = subprocess.run([sys.executable, tool("audiobook-recording", "build_jobs"), "s.json", "--config", "v.json",
+                                    *options], cwd=tmp, capture_output=True, text=True)
+                made = pathlib.Path(tmp, "jobs.json")
+                return r, json.loads(made.read_text(encoding="utf-8")) if made.exists() else None
+        passage = feeling("speech", "“O my child!”", speaker="Ina")
+        script = {"paragraphs": [{"id": "1", "parts": [told("She called:"), passage, told("Silence.")]},
+                                 {"id": "2", "parts": [told("Day broke.")]}]}
+        r, made = run(script)
+        self.assertEqual((r.returncode, made), (1, None))
+        self.assertIn("not searched", r.stderr)
+        script["feelings_checked"] = True
+        r, made = run(script)
+        self.assertEqual((r.returncode, made), (1, None))
+        self.assertIn("1: heartrending suggested, not decided", r.stdout)
+        r, made = run(script, "--both", "1", "2")
+        self.assertEqual([j["strength"] for j in made], ["moving", "heartrending"], r.stderr)
+        self.assertIn("close to tears] “O my child!” [calm] Silence.", made[1]["text"])
+        self.assertIn("none of these", run(script, "--both", "2")[0].stderr)
+        passage["feeling"]["strength"] = "moving"
+        self.assertEqual(len(run(script)[1]), 2)
+
+    def test_reading_script(self):
+        s = copy.deepcopy(EXAMPLE)
+        del s["feelings_checked"]
+        self.assertIn("not searched", reading.check(s, SOURCE)[0][0])
+        s["feelings_checked"] = True
+        part = s["paragraphs"][4]["parts"][0]
+        part["feeling"] = {"suggested": "moving", "why": "he understands", "strength": ""}
+        errors, notes = reading.check(s, SOURCE)
+        self.assertEqual((errors, len(notes)), ([], 1))
+        self.assertIn("Suggested: moving, because he understands. Chosen: open.", reading.markdown(s))
+        part["feeling"] = {"suggested": "loud", "strength": "loud"}
+        self.assertEqual(len(reading.check(s, SOURCE)[0]), 2)
+        for p in s["paragraphs"]:
+            p["parts"][0]["feeling"] = {"suggested": "moving", "why": "x", "strength": "moving"}
+        self.assertIn("nothing does", reading.check(s, SOURCE)[1][0])
+
+
 class Rhythms(unittest.TestCase):
     def test_every_pattern_fills_its_bar(self):
         text = (ROOT / "skills/oriental-music/references/rhythms.md").read_text(encoding="utf-8")

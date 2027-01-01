@@ -11,6 +11,7 @@ import re
 import sys
 
 TYPES = {"title", "narration", "speech", "verse"}
+STRENGTHS = ("moving", "heartrending")
 FIELDS = ["paragraph", "kind", "after", "source", "script", "approved"]
 
 
@@ -106,11 +107,37 @@ def open_quotes(text):
     return not high or n("\u00bb") != n("\u00ab") or n('"') % 2 == 1
 
 
-def check(script, source=None, approved=()):
+def feelings(script):
+    """Every part that is marked as a moving passage, with the id of its paragraph."""
+    return [(str(p.get("id", "?")), x) for p in script.get("paragraphs", []) for x in p.get("parts", []) if x.get("feeling")]
+
+
+def check_feelings(script):
+    """The search for moving passages is not optional, and each find needs a suggestion, a reason and a choice."""
     errors, warnings = [], []
+    if script.get("feelings_checked") is not True:
+        errors.append("The text was not searched for moving passages. Do it, then set feelings_checked to true.")
+    found = feelings(script)
+    for pid, x in found:
+        f = x["feeling"]
+        if f.get("suggested") not in STRENGTHS or not f.get("why"):
+            errors.append(f"{pid}: a moving passage needs 'suggested' ({' or '.join(STRENGTHS)}) and 'why'")
+        if not f.get("strength"):
+            warnings.append(f"{pid}: the user has not chosen a strength yet, suggested {f.get('suggested')}: {x.get('text', '')[:40]}")
+        elif f["strength"] not in (*STRENGTHS, "calm"):
+            errors.append(f"{pid}: unknown strength {f['strength']!r}")
+    strong = {pid for pid, x in found if x["feeling"].get("strength") in STRENGTHS}
+    if len(strong) > 3 and len(strong) > len(script["paragraphs"]) / 3:
+        warnings.append(f"{len(strong)} of {len(script['paragraphs'])} paragraphs hold a moving passage. "
+                        "If everything moves, nothing does.")
+    return errors, warnings
+
+
+def check(script, source=None, approved=()):
     paragraphs = script.get("paragraphs", [])
     if not paragraphs:
-        return ["The script has no paragraphs."], warnings
+        return ["The script has no paragraphs."], []
+    errors, warnings = check_feelings(script)
     seen, stressed = set(), 0
     for p in paragraphs:
         pid = str(p.get("id", "?"))
@@ -159,6 +186,10 @@ def markdown(script):
     if script.get("characters"):
         out += ["## Characters", ""]
         out += [f"- **{k}:** {v}" for k, v in script["characters"].items()] + [""]
+    if feelings(script):
+        out += ["## Moving passages", "", "Your choice for each: moving, heartrending or calm.", ""]
+        out += [f"- **{pid}** {x['text']} Suggested: {x['feeling'].get('suggested')}, because {x['feeling'].get('why')}. "
+                f"Chosen: {x['feeling'].get('strength') or 'open'}." for pid, x in feelings(script)] + [""]
     out += ["## Paragraphs", "", "The word between asterisks carries the sense and is lifted only slightly.", ""]
     for p in script["paragraphs"]:
         n = p.get("reading") or {}

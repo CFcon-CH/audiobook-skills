@@ -10,6 +10,14 @@ import re
 import sys
 
 IDENTITY = ("voice_id", "model", "settings")
+STRENGTHS = ("moving", "heartrending")
+# Starting values, learned with one voice. The config can replace each of them under "feelings".
+FEELINGS = {
+    "moving": "soft, slow, tender, moved, sorrowful",
+    "moving narration": "soft, slow, tender, moved, sorrowful, storytelling",
+    "heartrending": "slow, heartbroken, pleading, trembling voice, close to tears",
+    "heartrending narration": "slow, heartbroken, sorrowful, trembling voice, close to tears, storytelling",
+}
 QUOTES = "\"'»«›‹„“”‚‘’ "
 
 
@@ -54,11 +62,75 @@ def join(a, b):
     return a + ("" if b[:1] in ",.;" else " ") + b
 
 
+def split_last(text):
+    """Split narration before its last sentence: the rest, and the sentence that leads on."""
+    found = list(re.finditer(r"[.!?][\"»«“”]*\s+", text.strip()))
+    return (text.strip()[:found[-1].end()].strip(), text.strip()[found[-1].end():]) if found else ("", text.strip())
+
+
+def strength(part):
+    return (part.get("feeling") or {}).get("strength")
+
+
+def undecided(script):
+    """Moving passages for which nobody has chosen yet how strongly they are read."""
+    return [(str(p["id"]), x) for p in script["paragraphs"] for x in p["parts"]
+            if x.get("feeling") and strength(x) not in (*STRENGTHS, "calm")]
+
+
+def lead_in(parts):
+    """Take the narrated sentence before a moving passage out of parts, so that both are one breath."""
+    if not parts or parts[-1]["type"] != "narration":
+        return []
+    rest, last = split_last(parts[-1]["text"])
+    if not rest and len(parts) > 1 and parts[-2]["type"] == "speech" and is_tag(parts[-2]["text"], last):
+        return []  # it belongs to the speech before it
+    part = parts.pop()
+    if rest:
+        parts.append({**part, "text": rest})
+    return [{**part, "text": last}]
+
+
+def lead_out(parts):
+    """The same for the sentence after it. The rest of the narration stays at the front of parts."""
+    if not parts or parts[0]["type"] != "narration" or strength(parts[0]) in STRENGTHS:
+        return []
+    part = parts.pop(0)
+    first, rest = split_tag(part["text"])
+    if rest:
+        parts.insert(0, {**part, "text": rest})
+    return [{**part, "text": first}]
+
+
+def gather(parts):
+    """Put each moving passage together with the sentences around it, from one real pause to the next."""
+    out, todo = [], [dict(p) for p in parts]
+    while todo:
+        if strength(todo[0]) not in STRENGTHS:
+            out.append(todo.pop(0))
+            continue
+        group = lead_in(out)
+        while todo and strength(todo[0]) in STRENGTHS:
+            group.append(todo.pop(0))
+            after = lead_out(todo)
+            group += after
+            if after and todo and todo[0]["type"] == "narration":
+                break  # a full stop inside the narration: here the voice may rest
+        speaker = next(x.get("speaker") for x in group if strength(x) in STRENGTHS)
+        out.append({"type": "feeling", "speaker": speaker, "text": " ".join(x["text"].strip() for x in group),
+                    "group": group})
+    return out
+
+
 def pieces(paragraph):
     """Units that must be recorded in one breath."""
-    out, parts, i = [], [dict(p) for p in paragraph["parts"]], 0
+    out, parts, i = [], gather(paragraph["parts"]), 0
     while i < len(parts):
         p = parts[i]
+        if p["type"] == "feeling":
+            out.append(p)
+            i += 1
+            continue
         unit = {"type": p["type"], "speaker": p.get("speaker"), "text": p["text"].strip()}
         i += 1
         while p["type"] == "speech" and i < len(parts) and parts[i]["type"] == "narration" \
@@ -81,11 +153,28 @@ def pieces(paragraph):
 
 
 def direction(unit, paragraph, cfg):
+    if strength(unit) in STRENGTHS:
+        kind = strength(unit) + (" narration" if unit["type"] == "narration" else "")
+        return unit["feeling"].get("direction") or {**FEELINGS, **cfg.get("feelings", {})}[kind]
     if unit["type"] == "speech":
         return cfg.get("speakers", {}).get(unit["speaker"], cfg["narration"])
     if unit["type"] == "verse":
         return cfg.get("paragraphs", {}).get(str(paragraph["id"]), cfg.get("verse", cfg["narration"]))
     return cfg.get("paragraphs", {}).get(str(paragraph["id"]), cfg["narration"])
+
+
+def voiced(unit, paragraph, cfg, names):
+    """First direction and text of a unit. In a moving passage the direction changes right before the words it is for."""
+    first, text, current = None, "", None
+    for x in unit.get("group", [unit]):
+        tag = direction(x, paragraph, cfg)
+        words = speak(x["text"].strip(), names)
+        if first is None:
+            first, text = tag, words
+        else:
+            text = join(text, words) if tag == current else f"{text} [{tag}] {words}"
+        current = tag
+    return first, text
 
 
 def sound(source):
@@ -135,10 +224,9 @@ def build(script, cfg, names, old=None, reused=None, first=1):
         if p.get("section") != section:
             section, open_jobs = p.get("section"), {}
         for n, unit in enumerate(pieces(p)):
-            tag = direction(unit, p, cfg)
-            # characters keep a job of their own, even if two share a direction
-            key = (unit["speaker"], tag)
-            text = speak(unit["text"], names)
+            tag, text = voiced(unit, p, cfg, names)
+            # characters keep a job of their own, even if two share a direction. So does each moving passage.
+            key = (unit["speaker"], tag, len(jobs) if "group" in unit else None)
             takes = (old or {}).get((sound(cfg), unit["speaker"] or "narrator", tag, text))
             if takes:
                 # the take from the same place first, if a sentence occurs more than once
@@ -152,6 +240,8 @@ def build(script, cfg, names, old=None, reused=None, first=1):
             if job is None or size + len(text) > limit:
                 job = {"job": len(jobs) + first, "section": section, "speaker": unit["speaker"] or "narrator",
                        "direction": tag, **{k: cfg.get(k) for k in IDENTITY}, "take": "", "pieces": []}
+                if "group" in unit:
+                    job["strength"] = " and ".join(dict.fromkeys(filter(None, map(strength, unit["group"]))))
                 jobs.append(job)
                 open_jobs[key] = job
             job["pieces"].append({"paragraph": str(p["id"]), "piece": n, "text": text, "built": text})
@@ -161,6 +251,31 @@ def build(script, cfg, names, old=None, reused=None, first=1):
         if cfg.get("price"):
             job["credits"] = round(math.ceil(job["characters"] / cfg["price"]["per_chars"]) * cfg["price"]["credits"], 2)
     return jobs
+
+
+def in_both_strengths(script, wanted):
+    """Only the moving passages of the wanted paragraphs, once in each strength, so that the user can compare."""
+    out = []
+    for p in script["paragraphs"]:
+        if str(p["id"]) not in wanted or not any(x.get("feeling") for x in p["parts"]):
+            continue
+        for s in STRENGTHS:
+            parts = [{**x, "feeling": {**x["feeling"], "strength": s}} if x.get("feeling") else x for x in p["parts"]]
+            out.append({**p, "parts": [y for x in gather(parts) if x["type"] == "feeling" for y in x["group"]]})
+    return {**script, "paragraphs": out}
+
+
+def require_choice(script):
+    """Stop before anything is planned, unless the text was searched for moving passages and each one is decided."""
+    if script.get("feelings_checked") is not True:
+        sys.exit("The text was not searched for moving passages yet: laments, pleas, prayers, words of comfort. "
+                 "Do that first, see step 5 of audiobook-reading-direction, then set feelings_checked to true.")
+    left = undecided(script)
+    for pid, x in left:
+        print(f"{pid}: {(x['feeling'].get('suggested') or 'no')} suggested, not decided: {x['text'][:60]}")
+    if left:
+        sys.exit(f"{len(left)} moving passages wait for a choice. Ask the user for each one: moving, heartrending "
+                 "or calm. To hear both strengths first, use --both with the paragraph ids.")
 
 
 def new_file(path, overwrite):
@@ -182,6 +297,8 @@ def main():
     ap.add_argument("--reuse", help="CSV that says which old take belongs where (needed with --previous)")
     ap.add_argument("--trust-old", action="store_true", help="old job files that don't say so were recorded with the "
                     "voice, model and settings of this config, and their takes were approved")
+    ap.add_argument("--both", nargs="+", metavar="ID", help="a sample for the user's choice: only the moving passages "
+                    "of these paragraphs, each in both strengths")
     ap.add_argument("--overwrite", action="store_true", help="replace results that exist already")
     a = ap.parse_args()
     if bool(a.previous) != bool(a.reuse):
@@ -192,6 +309,12 @@ def main():
         new_file(path, a.overwrite)
     with open(safe_path(a.script), encoding="utf-8-sig") as f:
         script = json.load(f)
+    if a.both:
+        script = in_both_strengths(script, a.both)
+        if not script["paragraphs"]:
+            ap.error("none of these paragraphs holds a moving passage")
+    else:
+        require_choice(script)
     with open(safe_path(a.config), encoding="utf-8-sig") as f:
         cfg = json.load(f)
     names, before, reused = {}, [], []
