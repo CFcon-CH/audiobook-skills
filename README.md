@@ -4,6 +4,14 @@
 
 **Audiobooks that sound read, not generated.**
 
+<p align="center"><img src="docs/assets/water-carrier-cover.jpg" width="520" alt="A water carrier with a red jug stands at a sealed well in the moonlight, an old woman sits beside it"></p>
+
+<p align="center"><b><a href="https://cfcon-ch.github.io/audiobook-skills/">🌐 Website & sample</a></b></p>
+
+🎧 **Listen**, made the way these skills describe it:
+[German · *Der Wasserträger und der versiegelte Brunnen*](docs/assets/water-carrier-104s.m4a), 1:44 from an original story.
+One AI voice reads everything, the narrator and the characters. The music was composed for the story and played with sampled instruments. The picture is AI-generated.
+
 A voice model can pronounce every word and still miss the story. It stresses the wrong word, lifts its voice where a sentence should come to rest, and reads an answer as if it had never heard the question. Five skills teach an AI agent to do what a good narrator does before opening their mouth: read to the last page, understand, and only then speak. Three more keep a long production together, from the first approved price to the last check before release. A ninth knows how oriental music is built, for stories that need it and for music of its own.
 
 They grew out of several hours of German audiobook and one very attentive listener. They work with [Claude Code](https://code.claude.com) and other agents that read `SKILL.md` files.
@@ -147,4 +155,4 @@ Before version 1.1.0 we looked at how others solve the work around the reading. 
 
 ## License
 
-Apache-2.0, see [LICENSE](LICENSE). Not affiliated with or endorsed by Anthropic or ElevenLabs.
+Apache-2.0, see [LICENSE](LICENSE). The sample and its picture in `docs/assets` are not part of that licence, all rights reserved. Not affiliated with or endorsed by Anthropic or ElevenLabs.

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audiobook skills</title>
+<meta name="description" content="Agent skills for making audiobooks with AI voices that sound read, not generated. With a sample.">
+<meta property="og:title" content="Audiobook skills">
+<meta property="og:description" content="Audiobooks that sound read, not generated.">
+<meta property="og:image" content="https://cfcon-ch.github.io/audiobook-skills/assets/water-carrier-cover.jpg">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f1830; color: #f3ead6; font: 18px/1.6 Georgia, "Times New Roman", serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 56px 24px; display: grid; gap: 48px; grid-template-columns: 1fr 1fr; align-items: center; }
+h1 { font-size: 44px; line-height: 1.15; margin: 0 0 16px; }
+h2 { font-size: 24px; line-height: 1.3; margin: 0 0 8px; }
+p { margin: 0 0 16px; }
+img { width: 100%; height: auto; display: block; border-radius: 6px; }
+audio { width: 100%; margin: 8px 0 16px; }
+a { color: #e8b95a; }
+a:focus-visible, audio:focus-visible { outline: 3px solid #e8b95a; outline-offset: 3px; }
+.sample { border-top: 1px solid #b98a35; padding-top: 24px; margin-top: 32px; }
+.note { font-size: 16px; color: #cfc6b2; }
+@media (max-width: 760px) { main { grid-template-columns: 1fr; padding: 32px 20px; gap: 32px; } h1 { font-size: 34px; } }
+</style>
+</head>
+<body>
+<main>
+  <img src="assets/water-carrier-cover.jpg" width="1000" height="1000" alt="A water carrier with a red jug stands at a sealed well in the moonlight, an old woman sits beside it">
+  <div>
+    <h1>Audiobooks that sound read, not generated</h1>
+    <p>Skills that teach an AI agent to do what a good narrator does before opening their mouth: read to the last page, understand, and only then speak.</p>
+    <p><a href="https://github.com/CFcon-CH/audiobook-skills">Get the skills on GitHub</a></p>
+    <section class="sample">
+      <h2 lang="de">Der Wasserträger und der versiegelte Brunnen</h2>
+      <p>In German, 1:44 from an original story. There is one cup of water left. A water carrier shares it between his children, and his daughter gives him a red jug with a blue fish on it, so that the water knows where it belongs.</p>
+      <audio controls preload="none" src="assets/water-carrier-104s.m4a" aria-label="Sample, German, 1 minute 44 seconds"></audio>
+      <p class="note">One AI voice reads everything, the narrator and the characters. The music was composed for the story and played with sampled instruments. The picture is AI-generated.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>
