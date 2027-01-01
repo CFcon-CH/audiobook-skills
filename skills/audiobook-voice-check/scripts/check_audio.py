@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Find muffled sentences, clicks, clipping, dropouts and long pauses in speech WAVs.
 
-Needs numpy and scipy. Reads 16-bit PCM WAV. The first channel is checked.
+Needs numpy and scipy. Reads WAV with 16, 24 or 32 bit and 32-bit float. The first channel is checked.
 """
 import argparse
 import os
 import sys
-import wave
 
 import numpy as np
 from scipy.signal import butter, find_peaks, sosfiltfilt
+
+from sound import read
 
 
 def safe_path(path, base="."):
@@ -19,14 +20,6 @@ def safe_path(path, base="."):
     if full != root and not full.startswith(os.path.join(root, "")):
         sys.exit(f"{path} is outside {root}. Run this from the folder that holds your project.")
     return full
-
-
-def read(path):
-    with wave.open(path) as w:
-        if w.getsampwidth() != 2:
-            raise ValueError("not a 16-bit WAV")
-        x = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float)
-        return x[::w.getnchannels()], w.getframerate()
 
 
 def runs(mask):
@@ -100,7 +93,7 @@ def main():
     for name in a.files:
         try:
             x, sr = read(safe_path(name))
-        except (ValueError, wave.Error, EOFError, OSError) as e:
+        except (ValueError, EOFError, OSError) as e:
             print(f"{name}: cannot be read ({e})")
             failed += 1
             continue

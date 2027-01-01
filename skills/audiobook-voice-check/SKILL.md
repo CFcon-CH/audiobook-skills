@@ -7,7 +7,7 @@ description: Checks recorded narration for the faults that voice models really m
 
 Five scripts do the listening that machines are good at. What remains is a short list of places for a human ear. A clean report means that none of the known faults was found. It does not mean the reading is good, so never tell the user that a recording "sounds good" because of it.
 
-Install once: `pip install numpy scipy`, plus `pip install praat-parselmouth` for the pitch and name checks and `pip install faster-whisper` for the word check and for finding the names.
+The sound, level and pitch checks read WAV with 16, 24 or 32 bit and 32-bit float. Install once: `pip install numpy scipy`, plus `pip install praat-parselmouth` for the pitch and name checks and `pip install faster-whisper` for the word check and for finding the names.
 
 ## 1. Sound
 

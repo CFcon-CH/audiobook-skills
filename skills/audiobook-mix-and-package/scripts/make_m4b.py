@@ -46,6 +46,14 @@ def read_chapters(path, length):
     return rows
 
 
+def new_file(path, overwrite):
+    """Path for a result. A file that is already there stops the script, unless the user said otherwise."""
+    full = safe_path(path)
+    if os.path.exists(full) and not overwrite:
+        sys.exit(f"{path} exists already and was not changed. Choose a new name, or add --overwrite.")
+    return full
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("audio")
@@ -56,12 +64,15 @@ def main():
     ap.add_argument("--cover", help="JPEG")
     ap.add_argument("--bitrate", default="192k")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--overwrite", action="store_true", help="replace results that exist already")
     a = ap.parse_args()
     if not re.fullmatch(r"[0-9]{1,6}k?", a.bitrate):
         ap.error("--bitrate must look like 192k")
     # absolute paths, so that ffmpeg can't take a file name for an option
-    a.audio, a.chapters, a.out = safe_path(a.audio), safe_path(a.chapters), safe_path(a.out)
+    a.audio, a.chapters, a.out = safe_path(a.audio), safe_path(a.chapters), new_file(a.out, a.overwrite)
     a.cover = safe_path(a.cover) if a.cover else None
+    if a.out in (a.audio, a.chapters, a.cover):
+        ap.error("--out must be a different file")
     length = float(probe(a.audio, "-show_entries", "format=duration")["format"]["duration"])
     chapters = read_chapters(a.chapters, length)
     meta = [";FFMETADATA1", f"title={esc(a.title)}", f"album={esc(a.title)}", "genre=Audiobook", "media_type=2"]

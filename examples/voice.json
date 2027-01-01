@@ -1,4 +1,6 @@
 {
+  "voice_id": "your-voice-id",
+  "model": "your-model",
   "narration": "calm, warm, storytelling",
   "verse": "calm, slow, lyrical",
   "speakers": {

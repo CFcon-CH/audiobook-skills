@@ -14,6 +14,10 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
+for folder in (ROOT / "skills").glob("*/scripts"):
+    sys.path.append(str(folder))
+
+
 def load(skill, name):
     path = ROOT / "skills" / skill / "scripts" / f"{name}.py"
     spec = importlib.util.spec_from_file_location(name, path)
@@ -50,6 +54,53 @@ class Reading(unittest.TestCase):
         errors = " ".join(reading.check(s)[0])
         for text in ("stress phrase", "do not add up", "without a speaker"):
             self.assertIn(text, errors)
+
+
+    def test_punctuation_and_case_are_found(self):
+        old, new = 'He said: "Go, now!" It was so.', 'He said, "go now." It was so.'
+        found = [(k, a, b) for _, k, _, a, b in reading.differences(old, new)]
+        self.assertEqual(found, [("punctuation", 'said: "', 'said, "'), ("case", "Go", "go"), ("punctuation", "Go,", "go"),
+                                 ("punctuation", 'now!"', 'now."')])
+        self.assertEqual(reading.differences("One.\n\n  Two.", "One. Two."), [])
+
+    def test_parts_must_match_their_text(self):
+        s = copy.deepcopy(EXAMPLE)
+        part = s["paragraphs"][1]["parts"][0]
+        part["text"] = part["text"].replace(".", "!", 1)
+        errors, _ = reading.check(s, SOURCE)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("in parts", errors[0])
+
+    def test_an_approval_holds_for_its_place_only(self):
+        script = {"paragraphs": [{"id": "1", "text": "»Yes«, he said. »No«, he said."}]}
+        found = reading.compare(script, "„Yes“, he said. „No“, he said.")
+        self.assertEqual({c[0] for c in found}, {"1"})
+        row = {**dict(zip(reading.FIELDS, found[0])), "approved": "yes"}
+        self.assertEqual(reading.unapproved(found, [row]), found[1:])
+        everywhere = [{"paragraph": "*", "source": a, "script": b, "approved": "yes"} for a, b in ("„»", "“«")]
+        self.assertEqual(reading.unapproved(found, everywhere), [])
+        self.assertEqual(reading.unapproved(found, [{**r, "approved": ""} for r in everywhere]), found)
+
+    def test_list_of_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pathlib.Path(tmp, "s.json").write_text(json.dumps(EXAMPLE), encoding="utf-8")
+            pathlib.Path(tmp, "s.txt").write_text(SOURCE.replace("years.", "years!", 1), encoding="utf-8")
+
+            def run(*extra):
+                return subprocess.run([sys.executable, reading.__file__, "s.json", "--source", "s.txt", *extra], cwd=tmp,
+                                      capture_output=True, text=True).returncode
+            self.assertEqual(run("--changes", "c.csv"), 1)
+            path = pathlib.Path(tmp, "c.csv")
+            lines = path.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(lines), 2)
+            path.write_text("\n".join([lines[0], lines[1] + "yes"]), encoding="utf-8")
+            self.assertEqual(run("--changes", "c.csv"), 0)
+            self.assertEqual(len(path.read_text(encoding="utf-8").splitlines()), 2)
+            self.assertEqual(run(), 1)
+            self.assertEqual(run("--markdown", "s.txt"), 2)
+            path.write_text("something else", encoding="utf-8")
+            self.assertEqual(run("--markdown", "c.csv"), 1)
+            self.assertEqual(path.read_text(encoding="utf-8"), "something else")
 
 
 class Jobs(unittest.TestCase):
@@ -91,6 +142,8 @@ class Paths(unittest.TestCase):
     def test_every_script_stays_in_its_folder(self):
         for path in (ROOT / "skills").glob("*/scripts/*.py"):
             text = path.read_text(encoding="utf-8")
+            if "argparse" not in text:
+                continue  # a module of the scripts, it only gets checked paths
             helper = text[text.index("def safe_path"):].split("\n\n\n")[0]
             scope = {"os": os, "sys": sys}
             exec(helper, scope)
@@ -171,6 +224,126 @@ class Replace(unittest.TestCase):
             self.tool.replace(self.old, self.tone(3, 3000), 10000, 22000, self.rate)
 
 
+def tool(skill, name):
+    return str(ROOT / "skills" / skill / "scripts" / f"{name}.py")
+
+
+@unittest.skipUnless(importlib.util.find_spec("scipy"), "needs numpy and scipy")
+class Formats(unittest.TestCase):
+    """The same sound in every format that a studio program exports."""
+    KINDS = ((1, 16), (1, 24), (1, 32), (3, 32))
+
+    def setUp(self):
+        import numpy as np
+        self.np, self.wav = np, load("audiobook-recording", "wav")
+        self.replace = load("audiobook-recording", "replace_passage")
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        gap = np.zeros((4000, 2))
+        tone = lambda s, amp: np.repeat((np.sin(np.arange(int(s * 8000)) * 0.3) * amp)[:, None], 2, 1)
+        self.old = np.concatenate([tone(1, 9000.3), gap, tone(1, 9000.3), gap, tone(1, 9000.3)])
+        self.new = tone(0.8, 3000)
+
+    def write(self, name, x, kind, bits, extra=b""):
+        form = self.wav.Layout(kind, x.shape[1], 8000, bits, 0, 0)
+        data = self.replace.encode(x, form)
+        pathlib.Path(self.tmp.name, name).write_bytes(self.wav.header(form, len(data)) + data + extra)
+
+    def run_tool(self, skill, name, *args):
+        r = subprocess.run([sys.executable, tool(skill, name), *args], cwd=self.tmp.name, capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+    def test_replace_keeps_format_and_everything_outside(self):
+        marker = b"cue \x04\x00\x00\x00\x00\x00\x00\x00"
+        for kind, bits in self.KINDS:
+            for kind2, bits2 in self.KINDS:
+                name = f"{kind}-{bits}-{kind2}-{bits2}.wav"
+                self.write("t.wav", self.old, kind, bits, marker)
+                self.write("s.wav", self.new, kind2, bits2)
+                args = ("t.wav", "s.wav", "--start", "1.2", "--end", "2.8", "--out", name)
+                code, text = self.run_tool("audiobook-recording", "replace_passage", *args)
+                self.assertEqual(code, 0, text)
+                a, b = (pathlib.Path(self.tmp.name, n).read_bytes() for n in ("t.wav", name))
+                form, frame = self.wav.layout(os.path.join(self.tmp.name, name)), 2 * bits // 8
+                self.assertEqual((form.kind, form.bits), (kind, bits))
+                i, j = form.start + 9600 * frame, form.start + 22400 * frame
+                self.assertTrue(a[:i] == b[:i] and a[j:] == b[j:] and a != b and b.endswith(marker))
+        self.assertEqual(self.run_tool("audiobook-recording", "replace_passage", *args)[0], 1)
+
+    def test_nothing_gets_lost_in_24_bit_and_float(self):
+        for kind, bits in self.KINDS:
+            form = self.wav.Layout(kind, 2, 8000, bits, 0, 0)
+            back = self.replace.decode(self.replace.encode(self.old, form), form)
+            self.assertLess(self.np.abs(back - self.old).max(), 0.51 if bits == 16 else 0.003)
+
+    def test_join_and_checks(self):
+        script = {"paragraphs": [{"id": str(n), "text": "He left. " * 9, "pause_after": 1} for n in range(5)]}
+        pathlib.Path(self.tmp.name, "s.json").write_text(json.dumps(script), encoding="utf-8")
+        files = [f"{n}.wav" for n in range(5)]
+        for kind, bits in self.KINDS:
+            for name in files:
+                self.write(name, self.old, kind, bits)
+            out = f"out-{kind}-{bits}.wav"
+            args = ("s.json", "--audio", ".", "--out", out, "--timeline", out + ".csv")
+            code, text = self.run_tool("audiobook-recording", "join_paragraphs", *args)
+            self.assertEqual(code, 0, text)
+            form = self.wav.layout(os.path.join(self.tmp.name, out))
+            self.assertEqual(form.size // (2 * bits // 8), 2400 + 5 * 32000 + 4 * 8000)
+            self.assertIn("exists already", self.run_tool("audiobook-recording", "join_paragraphs", *args)[1])
+            self.assertEqual(self.run_tool("audiobook-recording", "join_paragraphs", *args, "--overwrite")[0], 0)
+            code, text = self.run_tool("audiobook-voice-check", "check_balance", *files, "--script", "s.json")
+            self.assertIn("5 files checked, 0 findings", text)
+            self.assertIn("5 files checked", self.run_tool("audiobook-voice-check", "check_audio", *files)[1])
+        args = ("s.json", "--audio", ".", "--out", "3.wav", "--overwrite")
+        self.assertIn("not a recording", self.run_tool("audiobook-recording", "join_paragraphs", *args)[1])
+
+    def test_other_files_are_refused(self):
+        self.write("8.wav", self.old, 1, 16)
+        data = pathlib.Path(self.tmp.name, "8.wav").read_bytes()
+        for bad in (b"no sound", data[:36], data.replace(b"\x10\x00data", b"\x08\x00data", 1)):
+            pathlib.Path(self.tmp.name, "bad.wav").write_bytes(bad)
+            with self.assertRaises(ValueError):
+                self.wav.layout(os.path.join(self.tmp.name, "bad.wav"))
+            self.assertIn("1 not readable", self.run_tool("audiobook-voice-check", "check_audio", "bad.wav")[1])
+
+
+class Overwrite(unittest.TestCase):
+    """No script replaces a file that is already there, unless it is told to."""
+
+    def test_results_stay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pathlib.Path(tmp, "s.json").write_text(json.dumps(EXAMPLE), encoding="utf-8")
+            pathlib.Path(tmp, "s.txt").write_text(SOURCE, encoding="utf-8")
+            pathlib.Path(tmp, "v.json").write_text('{"narration": "calm", "voice_id": "v", "model": "m", '
+                                                   '"price": {"per_chars": 50, "credits": 1}}', encoding="utf-8")
+            kept = pathlib.Path(tmp, "kept.txt")
+
+            def run(skill, name, *args):
+                return subprocess.run([sys.executable, tool(skill, name), *args], cwd=tmp, capture_output=True, text=True)
+            for command in (("audiobook-recording", "build_jobs", "s.json", "--config", "v.json", "--out", "kept.txt"),
+                            ("audiobook-text-preparation", "clean_text", "s.txt", "--out", "c.txt", "--report", "kept.txt")):
+                kept.write_text("old", encoding="utf-8")
+                r = run(*command)
+                self.assertEqual((r.returncode, kept.read_text(encoding="utf-8")), (1, "old"), r.stderr)
+                self.assertFalse(pathlib.Path(tmp, "c.txt").exists())
+                r = run(*command, "--overwrite")
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertNotEqual(kept.read_text(encoding="utf-8"), "old")
+
+            # a finished job file, used again
+            again = ("audiobook-recording", "build_jobs", "s.json", "--config", "v.json", "--previous", "j.json", "--reuse",
+                     "r.csv", "--out", "j2.json", "--overwrite")
+            self.assertEqual(run(*again[:5], "--out", "j.json").returncode, 0)
+            self.assertIn("no approved take", run(*again).stdout)
+            path = pathlib.Path(tmp, "j.json")
+            path.write_text(json.dumps([{**j, "take": "1.wav"} for j in json.loads(path.read_text(encoding="utf-8"))]),
+                            encoding="utf-8")
+            self.assertIn("\n0 jobs", run(*again).stdout)
+            self.assertIn("1.wav", pathlib.Path(tmp, "r.csv").read_text(encoding="utf-8"))
+            pathlib.Path(tmp, "v.json").write_text('{"narration": "calm"}', encoding="utf-8")
+            self.assertIn("needs voice_id and model", run(*again).stderr)
+
+
 def page(n, *lines):
     return "\n".join(["   THE LAST JUG", "", *lines, "", f"      {n}"])
 
@@ -246,11 +419,13 @@ class Readings(unittest.TestCase):
 
 
 class Again(unittest.TestCase):
-    cfg = {"narration": "calm", "price": {"per_chars": 50, "credits": 1}}
+    cfg = {"narration": "calm", "voice_id": "v1", "model": "m1", "settings": {"stability": 0.5}, "price": {"per_chars": 50, "credits": 1}}
 
-    def rebuild(self, script, old):
+    def rebuild(self, script, old, take="take-1.wav", **changed):
         reused = []
-        return jobs.build(script, self.cfg, {}, jobs.recorded(old), reused, 1 + max(j["job"] for j in old)), reused
+        for j in old:
+            j["take"] = take
+        return jobs.build(script, {**self.cfg, **changed}, {}, jobs.recorded(old), reused, 1 + max(j["job"] for j in old)), reused
 
     def test_nothing_changed_costs_nothing(self):
         old = jobs.build(EXAMPLE, self.cfg, {})
@@ -271,6 +446,26 @@ class Again(unittest.TestCase):
             return {"paragraphs": [paragraph(("narration", None, "He left."))] * n}
         new, reused = self.rebuild(script(2), jobs.build(script(1), self.cfg, {}))
         self.assertEqual((len(new), len(reused)), (1, 1))
+
+    def test_another_voice_is_recorded_again(self):
+        for changed in ({"voice_id": "v2"}, {"model": "m2"}, {"settings": {"stability": 0.6}}):
+            new, reused = self.rebuild(EXAMPLE, jobs.build(EXAMPLE, self.cfg, {}), **changed)
+            self.assertEqual(reused, [], changed)
+            self.assertTrue(new)
+
+    def test_only_an_approved_take_is_reused(self):
+        self.assertEqual(self.rebuild(EXAMPLE, jobs.build(EXAMPLE, self.cfg, {}), take="")[1], [])
+        reused = self.rebuild(EXAMPLE, jobs.build(EXAMPLE, self.cfg, {}), take="take-2.wav")[1]
+        self.assertEqual({r["old_take"] for r in reused}, {"take-2.wav"})
+
+    def test_old_job_files_are_not_trusted_silently(self):
+        old = jobs.build(EXAMPLE, self.cfg, {})
+        for j in old:
+            for key in ("voice_id", "model", "settings", "take"):
+                del j[key]
+        self.assertEqual(jobs.recorded(old), {})
+        self.assertEqual(len(jobs.explain(old, self.cfg)), 1)
+        self.assertTrue(jobs.recorded(jobs.trusted(old, self.cfg)))
 
     def test_numbers_inside_numbers_stay(self):
         self.assertEqual(jobs.speak("3 or 3,5 at 10:30, then 3.", {"3": "three", "30": "x"}),

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find paragraphs that are much louder, quieter, faster or slower than the rest.
 
-Needs numpy. Reads 16-bit PCM WAVs named <id>.wav, all from one narrator. Pauses are left out of
+Needs numpy and scipy. Reads WAVs named <id>.wav, all from one narrator. Pauses are left out of
 both measurements. The level is an average of the speech, not LUFS.
 """
 import argparse
@@ -9,9 +9,10 @@ import json
 import os
 import re
 import sys
-import wave
 
 import numpy as np
+
+from sound import read
 
 FRAME = 0.02
 
@@ -23,14 +24,6 @@ def safe_path(path, base="."):
     if full != root and not full.startswith(os.path.join(root, "")):
         sys.exit(f"{path} is outside {root}. Run this from the folder that holds your project.")
     return full
-
-
-def read(path):
-    with wave.open(path) as w:
-        if w.getsampwidth() != 2:
-            raise ValueError("not a 16-bit WAV")
-        x = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float) / 32768
-        return x[::w.getnchannels()], w.getframerate()
 
 
 def measure(x, sr):
@@ -88,8 +81,9 @@ def main():
     for path in a.files:
         name = os.path.splitext(os.path.basename(path))[0]
         try:
-            level, seconds = measure(*read(safe_path(path)))
-        except (ValueError, wave.Error, EOFError, OSError) as e:
+            x, sr = read(safe_path(path))
+            level, seconds = measure(x / 32768, sr)
+        except (ValueError, EOFError, OSError) as e:
             print(f"{path}: cannot be read ({e})")
             failed += 1
             continue

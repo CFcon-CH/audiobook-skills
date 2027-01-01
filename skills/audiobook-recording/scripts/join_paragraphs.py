@@ -5,7 +5,8 @@ import csv
 import json
 import os
 import sys
-import wave
+
+import wav
 
 
 def safe_path(path, base="."):
@@ -17,6 +18,14 @@ def safe_path(path, base="."):
     return full
 
 
+def new_file(path, overwrite):
+    """Path for a result. A file that is already there stops the script, unless the user said otherwise."""
+    full = safe_path(path)
+    if os.path.exists(full) and not overwrite:
+        sys.exit(f"{path} exists already and was not changed. Choose a new name, or add --overwrite.")
+    return full
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("script", help="reading script (JSON)")
@@ -25,6 +34,7 @@ def main():
     ap.add_argument("--timeline", help="CSV with start and length of every paragraph")
     ap.add_argument("--pause", type=float, default=1.8, help="seconds, if a paragraph has no pause_after")
     ap.add_argument("--lead-in", type=float, default=0.3, help="silence at the start in seconds")
+    ap.add_argument("--overwrite", action="store_true", help="replace results that exist already")
     a = ap.parse_args()
     with open(safe_path(a.script), encoding="utf-8-sig") as f:
         paragraphs = json.load(f)["paragraphs"]
@@ -33,32 +43,36 @@ def main():
     missing = [f for f in files if not os.path.exists(f)]
     if missing:
         sys.exit("Missing recordings: " + ", ".join(missing))
-    with wave.open(files[0]) as w:
-        fmt = (w.getnchannels(), w.getsampwidth(), w.getframerate())
-    rate, frame = fmt[2], fmt[0] * fmt[1]
-    for name in files:
-        with wave.open(name) as w:
-            if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != fmt:
-                sys.exit(f"{name} has a different format than {files[0]}. Convert it first.")
+    out, timeline = new_file(a.out, a.overwrite), new_file(a.timeline, a.overwrite) if a.timeline else None
+    if out in files or timeline in files or timeline == out or safe_path(a.script) in (out, timeline):
+        sys.exit("--out and --timeline must be files of their own, not a recording or the script.")
+    try:
+        sounds = [wav.layout(f) for f in files]
+    except ValueError as e:
+        sys.exit(str(e))
+    first = sounds[0]
+    for name, s in zip(files, sounds):
+        if s[:4] != first[:4]:
+            sys.exit(f"{name} has a different format than {files[0]}. Convert it first.")
+    rate, frame = first.rate, first.channels * first.bits // 8
+    gaps = [p.get("pause_after", a.pause) for p in paragraphs[:-1]] + [0]
     rows, pos = [], int(a.lead_in * rate)
-    with wave.open(safe_path(a.out), "wb") as out:
-        out.setnchannels(fmt[0])
-        out.setsampwidth(fmt[1])
-        out.setframerate(rate)
-        # 8-bit WAV is unsigned, so its silence is 128
-        zero = b"\x80" if fmt[1] == 1 else b"\x00"
-        out.writeframes(zero * (pos * frame))
-        for i, (p, name) in enumerate(zip(paragraphs, files)):
-            with wave.open(name) as w:
-                n = w.getnframes()
-                out.writeframes(w.readframes(n))
-            gap = 0 if i == len(files) - 1 else p.get("pause_after", a.pause)
+    total = pos + sum(s.size // frame + int(g * rate) for s, g in zip(sounds, gaps))
+    with open(out, "wb") as f:
+        f.write(wav.header(first, total * frame))
+        f.write(bytes(pos * frame))
+        for p, name, s, gap in zip(paragraphs, files, sounds, gaps):
+            n = s.size // frame
+            with open(name, "rb") as w:
+                w.seek(s.start)
+                f.write(w.read(s.size))
             kind = p["parts"][0]["type"] if p.get("parts") else "narration"
             rows.append([p["id"], kind, round(pos / rate, 3), round(n / rate, 3), gap, p["text"][:60]])
-            out.writeframes(zero * (int(gap * rate) * frame))
+            f.write(bytes(int(gap * rate) * frame))
             pos += n + int(gap * rate)
-    if a.timeline:
-        with open(safe_path(a.timeline), "w", encoding="utf-8", newline="") as f:
+        f.write(bytes(total * frame % 2))
+    if timeline:
+        with open(timeline, "w", encoding="utf-8", newline="") as f:
             w = csv.writer(f, delimiter=";")
             w.writerow(["id", "type", "start_s", "length_s", "pause_after_s", "text"])
             w.writerows(rows)

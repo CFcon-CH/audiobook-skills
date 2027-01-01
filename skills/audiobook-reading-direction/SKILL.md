@@ -73,7 +73,17 @@ python scripts/check_reading.py story.json --source original.txt --markdown stor
 
 Run the scripts from the folder that holds the project, and call them by their full path. They only read and write inside that folder, so that a wrong path or paragraph id can't touch anything else.
 
-It confirms that the wording still matches the source, that parts add up to their paragraph, that every paragraph has a note and that every stress phrase really occurs in the text. It also writes a readable version for the user.
+It confirms that the wording, the punctuation and the case still match the source, that parts add up to their paragraph, that every paragraph has a note and that every stress phrase really occurs in the text. It also writes a readable version for the user.
+
+**Changes that the user wants**, such as one style of quotation marks or a corrected misprint, have to be approved one by one and not waved through. Let the script list them:
+
+```bash
+python scripts/check_reading.py story.json --source original.txt --changes changes.csv
+```
+
+Each row shows one change with the words before it. Go through the list with the user and write `yes` under `approved`. Until then the check fails. An approval holds for its one place only. For a change that runs through the whole book, add a row with `*` as the paragraph, for example `*;;;“;»;yes`. Such rows cover punctuation and case, never words. Run the check again after every edit: what is new is added to the list, what you decided stays.
+
+The parts are compared with their paragraph just as strictly, because the voice reads the parts.
 
 Then check by eye:
 

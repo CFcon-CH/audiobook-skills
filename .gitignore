@@ -4,3 +4,6 @@ jobs.json
 *.wav
 *.mp3
 *.m4b
+coverage.xml
+.coverage*
+!.coveragerc

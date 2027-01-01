@@ -43,7 +43,7 @@ class Page(html.parser.HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.out, self.skip, self.notes, self.note, self.depth = [], 0, [], None, 0
+        self.out, self.hidden, self.notes, self.note, self.depth = [], 0, [], None, 0
 
     def handle_starttag(self, tag, attrs):
         d = dict(attrs)
@@ -53,7 +53,7 @@ class Page(html.parser.HTMLParser):
             self.note, self.depth = tag, 1
             self.notes.append("")
         elif tag in self.SKIP:
-            self.skip += 1
+            self.hidden += 1
         elif tag in ("h1", "h2", "h3"):
             self.out.append("\n\n" + HEAD)
         elif tag in self.BLOCKS:
@@ -73,7 +73,7 @@ class Page(html.parser.HTMLParser):
             if not self.depth:
                 self.note = None
         elif tag in self.SKIP:
-            self.skip = max(0, self.skip - 1)
+            self.hidden = max(0, self.hidden - 1)
         elif tag in self.BLOCKS:
             self.out.append("\n\n")
 
@@ -82,7 +82,7 @@ class Page(html.parser.HTMLParser):
         data = re.sub(r"[ \t\r\n]+", " ", data)
         if self.note:
             self.notes[-1] += data
-        elif not self.skip:
+        elif not self.hidden:
             self.out.append(data)
 
 
@@ -187,12 +187,12 @@ def bridge(paras, notes):
 def join_lines(lines, text, joined):
     s = lines[0]
     for line in lines[1:]:
-        m = re.search(r"(\w+)-$", s)
+        a = re.split(r"\W", s[:-1])[-1] if s.endswith("-") else ""
         n = re.match(r"\w+", line)
-        if not (m and n):
+        if not (a and n):
             s += " " + line
             continue
-        a, b = m[1], n[0]
+        b = n[0]
         if not b[0].islower() or b in ("und", "oder", "bis", "and", "or", "to"):
             # "Haus- und Hof" keeps its space, "Anna-Maria" does not
             s += (" " if b[0].islower() else "") + line
@@ -286,6 +286,14 @@ def report(paras, info):
     return "\n".join(lines) + "\n"
 
 
+def new_file(path, overwrite):
+    """Path for a result. A file that is already there stops the script, unless the user said otherwise."""
+    full = safe_path(path)
+    if os.path.exists(full) and not overwrite:
+        sys.exit(f"{path} exists already and was not changed. Choose a new name, or add --overwrite.")
+    return full
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("book", help=".txt or .epub")
@@ -294,11 +302,14 @@ def main():
     ap.add_argument("--encoding", default="utf-8-sig", help="for old text files, for example cp1252")
     ap.add_argument("--from", dest="first", type=int, default=1, help="first paragraph to keep, see the report")
     ap.add_argument("--to", dest="last", type=int, help="last paragraph to keep")
+    ap.add_argument("--overwrite", action="store_true", help="replace results that exist already")
     a = ap.parse_args()
     book, out = safe_path(a.book), safe_path(a.out)
     notes = safe_path(a.report) if a.report else None
     if book in (out, notes) or out == notes:
         ap.error("the book, --out and --report must be three different files")
+    for path in filter(None, (a.out, a.report)):
+        new_file(path, a.overwrite)
     taken = []
     if book.lower().endswith(".epub"):
         raw, taken = read_epub(book)

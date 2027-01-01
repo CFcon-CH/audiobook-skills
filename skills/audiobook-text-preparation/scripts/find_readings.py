@@ -74,7 +74,7 @@ def main():
             reader = csv.DictReader(f, delimiter=";")
             if not {"written", "spoken"} <= set(reader.fieldnames or []):
                 ap.error(f"{a.out} exists and is not a list with written;spoken")
-            fields = list(dict.fromkeys(reader.fieldnames + fields))
+            fields = list(dict.fromkeys([*reader.fieldnames, *fields]))
             rows = list(reader)
     known = {r["written"].strip() for r in rows}
     found = find(text)

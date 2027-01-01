@@ -1,0 +1,4 @@
+coverage==7.18.1
+numpy==2.5.3
+praat-parselmouth==0.4.7
+scipy==1.18.1

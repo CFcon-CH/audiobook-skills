@@ -94,15 +94,15 @@ Then ask, for example: *"Here is my story. Work out how it should be read and pr
 ## Requirements
 
 - Python 3.9 or newer. Five of the scripts need nothing else.
-- `check_audio.py`: `pip install numpy scipy`
-- `replace_passage.py` and `check_balance.py`: `pip install numpy`
+- `check_audio.py` and `check_balance.py`: `pip install numpy scipy`
+- `replace_passage.py`: `pip install numpy`
 - `check_pitch.py` and `check_names.py`: `pip install numpy praat-parselmouth`
 - `check_words.py`: `pip install faster-whisper`, unless you bring your own transcripts. `check_names.py` needs it too, unless you give the times of the names
 - `make_m4b.py` and `check_master.py`: `ffmpeg`
 - For PDFs: `pdftotext`, part of Poppler
 - An account with a text-to-speech provider
 
-The scripts only read and write inside the folder you start them from. Start them in your project folder.
+The scripts only read and write inside the folder you start them from. Start them in your project folder. A result that exists already is never replaced, unless you add `--overwrite`.
 
 ## Try it
 
@@ -116,8 +116,11 @@ python skills/audiobook-recording/scripts/build_jobs.py examples/the-last-jug.js
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v
+pip install -r tests/requirements.txt
+python -m unittest discover -s tests
 ```
+
+They need `ffmpeg` and cover every line and every branch of the scripts. Each change on GitHub runs them and has the code checked by SonarQube.
 
 ## Inspired by
 

@@ -37,6 +37,9 @@ A direction is a short list of attitudes for the model, such as `calm, warm, sto
 
 ```json
 {
+  "voice_id": "the id of the voice at your provider",
+  "model": "the name of the model",
+  "settings": {"stability": 0.5},
   "narration": "calm, warm, storytelling",
   "verse": "calm, slow, lyrical",
   "speakers": {"Ghost": "calm, low, serious, storytelling"},
@@ -46,7 +49,7 @@ A direction is a short list of attitudes for the model, such as `calm, warm, sto
 }
 ```
 
-`paragraphs` overrides the narrator for single paragraphs. Look up the current price of your provider. The one above is only an example.
+`voice_id`, `model` and `settings` are written into every job, because a sentence recorded with another voice is another recording. Use the names and values of your provider. `paragraphs` overrides the narrator for single paragraphs. Look up the current price of your provider. The one above is only an example.
 
 ### 4. Build the jobs
 
@@ -60,13 +63,19 @@ The script groups pieces with the same direction inside a section into one job, 
 
 Before you send anything, go through `jobs.json` and compare it with the notes. For stressed words and traps in `watch`, adjust the `text` of the piece by hand where the model needs help.
 
+**After the user has approved a take**, write its file name into `take` of that job, for example `"take": "job-003_take-2.wav"`. That is how the next step knows which version counts. A job without it counts as not recorded.
+
 **After a change to text, names or directions**, don't record everything again. Give the script all job files that were already recorded:
 
 ```bash
 python scripts/build_jobs.py story.json --config voice.json --names names.csv --previous jobs.json --reuse reuse.csv --out jobs-2.json
 ```
 
-`jobs-2.json` then holds only the pieces that are new or changed, and the price covers only those. The job numbers continue. `reuse.csv` says which old take belongs to which paragraph. Next time, name both files after `--previous`. If every piece of a paragraph can be reused, keep its finished WAV, because that one also holds the sentences you replaced later. The script compares what it wrote itself, so changes you made by hand in a job file don't cause a new recording, but they are not carried over into new pieces either. List a job file only if it was really recorded.
+`jobs-2.json` then holds only the pieces that are new or changed, and the price covers only those. The job numbers continue. `reuse.csv` says which old take, by its file name, belongs to which paragraph. A take is used again only if text, speaker, direction, voice, model and settings are all the same. The script says which old jobs it left out and why. Next time, name both files after `--previous`. If every piece of a paragraph can be reused, keep its finished WAV, because that one also holds the sentences you replaced later. The script compares what it wrote itself, so changes you made by hand in a job file don't cause a new recording, but they are not carried over into new pieces either. List a job file only if it was really recorded.
+
+Job files made before version 1.4 don't say which voice they were recorded with. The script doesn't guess: it plans those pieces again and tells you. If you know that voice, model and settings are the ones in the config and that the takes were approved, add `--trust-old`.
+
+**Nothing is overwritten by accident.** If a result exists already, the script stops and leaves it alone. Choose a new name, such as `jobs-2.json`. `--overwrite` is for results that nobody needs any more, never for a recorded job file or an approved track.
 
 ### 5. Price and approval
 
@@ -101,7 +110,7 @@ Recording a whole paragraph again costs more and risks everything in it that was
    python scripts/replace_passage.py voice.wav sentence.wav --start 312.40 --end 316.95 --out voice_v2.wav
    ```
 
-   Start and end lie in the pauses around the old sentence. The script matches the loudness, keeps the total length and confirms that everything outside is identical. So music, chapter marks and all other places stay where they are. If the new sentence is too long for its slot, include more of the pause or record it again.
+   Start and end lie in the pauses around the old sentence. Both files may be WAV with 16, 24 or 32 bit or 32-bit float, as studio programs export them. The result keeps the format of the track, and only the bytes of the passage are exchanged, so nothing else is converted. The script matches the loudness, keeps the total length and confirms that everything outside is identical. So music, chapter marks and all other places stay where they are. If the new sentence is too long for its slot, include more of the pause or record it again.
 5. **Check the place** with `audiobook-voice-check` and send the user only those few seconds, old and new.
 
    If the sentence holds a name, measure it first against the accepted occurrences of that name (section 5 there: length, level and pitch of the stressed syllable). A longer vowel alone is not enough: two retakes with a longer vowel than the faulty one were still rejected by ear.

@@ -255,6 +255,14 @@ def read_places(path):
     return out
 
 
+def new_file(path, overwrite):
+    """Path for a result. A file that is already there stops the script, unless the user said otherwise."""
+    full = safe_path(path)
+    if os.path.exists(full) and not overwrite:
+        sys.exit(f"{path} exists already and was not changed. Choose a new name, or add --overwrite.")
+    return full
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("script", nargs="?", help="reading script (JSON), not needed with --places")
@@ -267,9 +275,12 @@ def main():
     ap.add_argument("--short", type=float, default=60, help="percent of the usual strong time, higher finds more")
     ap.add_argument("--quiet", type=float, default=5, help="dB, lower finds more")
     ap.add_argument("--low", type=float, default=4, help="semitones, lower finds more")
+    ap.add_argument("--overwrite", action="store_true", help="replace results that exist already")
     a = ap.parse_args()
     if bool(a.script) == bool(a.places):
         ap.error("give either the reading script or --places")
+    if a.save:
+        new_file(a.save, a.overwrite)
     stress, unknown = load_stress(a.names)
     if unknown:
         print("No stress given, not checked:", ", ".join(unknown))

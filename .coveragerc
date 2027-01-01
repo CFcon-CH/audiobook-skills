@@ -1,0 +1,9 @@
+[run]
+branch = True
+source = skills
+parallel = True
+relative_files = True
+patch = subprocess
+
+[report]
+include_namespace_packages = True
