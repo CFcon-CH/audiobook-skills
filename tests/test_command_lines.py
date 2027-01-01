@@ -403,9 +403,10 @@ class VoiceCheck(Folder):
         self.check(self.names, *new, code=1, says=["fewer than 3 usable", "compared with itself"])
         self.check(self.keep, "old.csv", *accept, "--first", says=["1.wav at 0.25 s  is kept already", "2 kept, 3 in y"])
         rows = pathlib.Path("y/yardstick.csv").read_text(encoding="utf-8").splitlines()
-        self.assertEqual([r.split(";")[1] for r in rows[1:]], ["marek-02.wav", "marek-03.wav", "marek-01.wav"])
-        self.assertIn(";0.25;0.60;confirmed;yes;2.wav at 0.25 s", rows[1])
-        text = self.check(self.names, *new, "--listen", "l.wav", code=1, says=["1 stand out, 0 only by ear", "l.wav: 1 places"])
+        self.assertEqual([r.split(";")[1] for r in rows[1:]], ["marek-01.wav", "marek-02.wav", "marek-03.wav"])
+        self.assertIn(";0.25;0.60;confirmed;yes;2.wav at 0.25 s", rows[2])
+        text = self.check(self.names, *new, "--listen", "l.wav", code=1, says=["1 stand out, 0 only by ear", "l.wav: 1 places", "Play the marked places"])
+        self.assertNotIn("never judged the best example", text)
         self.assertEqual([x.split()[0] for x in text.splitlines() if "CHECK" in x], ["wrong.wav"])
         self.assertNotIn("marek-0", text)
         self.assertGreater(os.path.getsize("l.wav"), 2 * RATE)
@@ -429,8 +430,30 @@ class VoiceCheck(Folder):
         self.write("many.csv", "name;file;start_s;end_s\n" + "".join(f"Marek;1.wav;{0.2 + n / 100};0.6\n" for n in range(13)))
         accept = ("--audio", "old", "--yardstick", "y", "--words", "yes", "--level", "accepted")
         self.check(self.keep, "many.csv", *accept, says=["left out, 12 are enough", "12 kept, 12 in y"])
+        # what the user judged by itself takes the place of the last one that is only accepted
+        sure = (*accept[:-1], "confirmed")
+        self.check(self.keep, "old.csv", *sure, says=["1.wav at 0.25 s  is confirmed now", "2 kept, 12 in y"])
+        self.assertFalse(os.path.exists("y/marek-12.wav"))
+        self.check(self.keep, "many.csv", *sure, says=["at 0.20 s  is confirmed now", "left out"])
         os.remove("y/yardstick.csv")
         self.check(self.keep, "many.csv", *accept, code=1, says="but not in its list")
+
+    def test_the_user_has_the_last_word(self):
+        self.name_files()
+        options = ("--audio", "old", "--yardstick", "y", "--words", "yes", "--level")
+        new = ("--places", "new.csv", "--names", "n.csv", "--audio", "new", "--yardstick", "y")
+        self.check(self.keep, "old.csv", *options, "accepted", "--first", code=2, says="judged the name itself")
+        self.check(self.keep, "old.csv", *options, "accepted", says="3 kept")
+        self.check(self.names, *new, code=1, says=["1 stand out", "never judged the best example"])
+        # the marked place was right after all
+        self.write("right.csv", "name;file;start_s;end_s\nMarek;wrong.wav;0.25;0.6\n")
+        self.check(self.keep, "right.csv", "--audio", "new", *options[2:], "confirmed", "--first", says="1 kept, 4 in y")
+        self.check(self.names, *new, says="0 stand out")
+        # and now the best example turns out to be wrong
+        self.check(self.keep, "--wrong", "Marek", "--yardstick", "y", says=["wrong.wav at 0.25 s  taken out", "0 left"])
+        self.assertEqual(os.listdir("y"), ["yardstick.csv"])
+        self.check(self.keep, "--wrong", "Marek", "--yardstick", "y", code=1, says="not in this yardstick")
+        self.check(self.keep, "--yardstick", "y", code=2, says="or --wrong")
 
     def test_syllables_without_voice(self):
         level, voice = np.zeros(20), np.zeros(20)

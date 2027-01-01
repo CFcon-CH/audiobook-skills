@@ -225,11 +225,17 @@ def compare(rows, short, quiet, low):
     return out
 
 
-def against_yardstick(rows, short, quiet, low):
+def as_good_as(r, fine):
+    """Is a place no weaker than one that the user has heard and found right? Small differences don't count."""
+    return r["ms"] >= 0.9 * fine["ms"] and r["level"] >= fine["level"] - 1 and r["pitch"] >= fine["pitch"] - 1
+
+
+def against_yardstick(rows, short, quiet, low, confirmed=()):
     """Like compare, but the accepted recordings come from other sentences and other books.
 
-    There one value alone often differs without any fault, so two have to agree."""
-    return [why if len(why) > 1 and r["pitch"] < LIFT else []
+    There one value alone often differs without any fault, so two have to agree. confirmed: the values of
+    the recordings in which the user has judged the name itself."""
+    return [why if len(why) > 1 and r["pitch"] < LIFT and not any(as_good_as(r, c) for c in confirmed) else []
             for (r, _), why in zip(rows, compare(rows, short, quiet, low))]
 
 
@@ -268,6 +274,14 @@ def read_places(path):
     return out
 
 
+def read_yardstick(folder):
+    """The accepted recordings of one narrator. The last value says if the user judged the name itself."""
+    path = os.path.join(folder, "yardstick.csv")
+    with open(safe_path(path), encoding="utf-8-sig", newline="") as f:
+        levels = [(r.get("level") or "").strip() == "confirmed" for r in csv.DictReader(f, delimiter=";")]
+    return [(*p[:4], sure) for p, sure in zip(read_places(path), levels)]
+
+
 def new_file(path, overwrite):
     """Path for a result. A file that is already there stops the script, unless the user said otherwise."""
     full = safe_path(path)
@@ -296,13 +310,14 @@ def verdicts(measured, a):
     the other occurrences in this book."""
     usual = [m[1]["ms"] for m in measured if m[2] == "yardstick"]
     if len(usual) < ENOUGH:
-        rows = [(m[1], m[0][4]) for m in measured]
+        rows = [(m[1], m[2] == "book" and m[0][4]) for m in measured]
         few = sum(not x for _, x in rows) < ENOUGH
         return compare(rows, a.short, a.quiet, a.low), "few" if few else "book"
     if np.median(usual) < SHORTEST * 1000:
         return [[] for _ in measured], "short"
     rows = [(m[1], m[2] != "yardstick") for m in measured]
-    return against_yardstick(rows, a.short, a.quiet, a.low), "yardstick"
+    confirmed = [m[1] for m in measured if m[2] == "yardstick" and m[0][4]]
+    return against_yardstick(rows, a.short, a.quiet, a.low, confirmed), "yardstick"
 
 
 NOTES = {
@@ -341,6 +356,8 @@ def check_name(name, stress, places, folder, kept, a):
               + ("  retake" if p[4] else "") + (f"  CHECK: {'; '.join(why)}" if why else ""))
     if a.yardstick and how in ("few", "book"):
         print("  the yardstick has fewer than 3 usable recordings of this name, so this book was compared with itself")
+    if marked and how == "yardstick" and not kept[0][4]:
+        print("  the user has never judged the best example of this name. Play it to them first, it may be the wrong one")
     if how in NOTES:
         print("  " + NOTES[how])
         by_ear += mine
@@ -394,7 +411,7 @@ def main():
             w.writerow(["name", "file", "start_s", "end_s", "retake"])
             w.writerows([(n, p, *("" if t is None else f"{t:.2f}" for t in (s, e)), "yes" if x else "")
                          for n, p, s, e, x in places])
-    kept = read_places(os.path.join(a.yardstick, "yardstick.csv")) if a.yardstick else []
+    kept = read_yardstick(a.yardstick) if a.yardstick else []
     marked, by_ear = [], 0
     for name, how in stress.items():
         mine = [p for p in places if p[0] == name]
@@ -403,6 +420,8 @@ def main():
             marked += found
             by_ear += ear
     print(f"\n{len(places)} places, {len(marked)} stand out, {by_ear} only by ear")
+    if marked:
+        print("Play the marked places to the user. Don't record anything again before they have heard them.")
     if a.listen and marked:
         listening_file(safe_path(a.listen), marked, folder, kept, a.yardstick)
         print(f"{a.listen}: {len(marked)} places to listen to")
