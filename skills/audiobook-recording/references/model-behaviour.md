@@ -13,7 +13,7 @@ Observed with ElevenLabs Eleven v4 in German, over several hours of finished aud
 
 ## Moving passages
 
-From 39 laments, invocations and words of comfort in five German stories with two voices. One listener approved a sample of three passages in both strengths. The judgement on the others was still open when this was written. The rest is measured, not heard.
+From 39 laments, invocations and words of comfort in five German stories with two voices. One listener approved a sample of three passages in both strengths, then all 39. That is the judgement of one person on two voices. The numbers below are measured, not heard.
 
 | Strength | Direction | For |
 | --- | --- | --- |
