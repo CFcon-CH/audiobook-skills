@@ -7,11 +7,13 @@ description: Composes, checks and revises oriental instrumental music from the A
 
 "Oriental" stands here for the instrumental music of the Arabic and Turkish traditions. These are living traditions with many regional styles, and this skill covers only a part of them.
 
-Every rule carries a mark:
+The rules carry a mark:
 
 - **[S]** found in a source, listed at the end
 - **[M]** measured in recordings or played loops
 - **[W]** a working rule from making one album of ten pieces with one listener
+
+The workflow, the section on measuring and the table of faults have no marks. They are working rules too.
 
 Whether it sounds good is decided by a person who listens. No measurement replaces that.
 
