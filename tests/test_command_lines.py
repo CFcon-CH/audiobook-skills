@@ -263,6 +263,19 @@ class Preparation(Folder):
         self.check(self.find, "t.txt", "--out", "x.csv", code=2, says="is not a list")
 
 
+    def test_words_that_nobody_has_settled(self):
+        finder = load("audiobook-text-preparation", "find_words")
+        self.write("new.txt", "The salve of aloe smelled. Marek drank a café with Tamira. The end, the don't, the aloe.")
+        self.write("old.json", {"paragraphs": [{"text": "The end of a salve."}]})
+        self.write("names.csv", "written;spoken;note\nMarek;Marék;\nTamira;;\n")
+        options = ("new.txt", "--names", "names.csv", "--known", "old.json", "--out", "w.csv")
+        self.check(finder, *options, says="7 different words that nobody has settled, 2 with a hint")
+        rows = pathlib.Path("w.csv").read_text(encoding="utf-8").splitlines()
+        self.assertEqual([r.split(";")[0] for r in rows[1:]], ["aloe", "café", "smelled", "drank", "with", "Tamira", "don't"])
+        self.assertIn("aloe;2;two vowels at the end;", rows[1])
+        self.check(finder, *options, code=1, says="exists already")
+
+
 class Word:
     def __init__(self, word, start, end):
         self.word, self.start, self.end = word, start, end
@@ -290,6 +303,7 @@ class VoiceCheck(Folder):
     pitch = load("audiobook-voice-check", "check_pitch")
     names = load("audiobook-voice-check", "check_names")
     keep = load("audiobook-voice-check", "keep_names")
+    corrections = load("audiobook-voice-check", "corrections")
 
     def test_wording(self):
         self.write("s.json", {"paragraphs": [{"id": "1", "text": "He came."}, {"id": "2", "text": "He left."}]})
@@ -454,6 +468,44 @@ class VoiceCheck(Folder):
         self.assertEqual(os.listdir("y"), ["yardstick.csv"])
         self.check(self.keep, "--wrong", "Marek", "--yardstick", "y", code=1, says="not in this yardstick")
         self.check(self.keep, "--yardstick", "y", code=2, says="or --wrong")
+
+    def test_correction_book(self):
+        say = ("--wrong", "a-LO", "--right", "AL-o-e", "--why", "three syllables", "--words", "2027-01-01: that is wrong")
+        add = lambda kind, written, *more, **how: self.check(self.corrections, "add", "--kind", kind, "--written", written, *say, *more, **how)
+        self.sound("ok.wav", tone(3))
+        add("word", "aloe", "--take", "no.wav", code=1, says="does not exist")
+        add("word", "aloe", "--take", "ok.wav", "--start", 2, "--end", 1, code=1, says="--start and --end")
+        add("word", "aloe", "--take", "ok.wav", "--start", 0.5, "--end", 2, "--fix", "an accent", says="C1 added")
+        add("stress", "shared *one* coat", says="C2 added")
+        add("rule", "the narrator", says="C3 added")
+        self.write("s.json", {"language": "en", "paragraphs": [
+            {"id": "1", "text": "Aloe here, aloe there, and the aloes. The narrator.", "reading": {"watch": ["C1: AL-o-e"]}},
+            {"id": "2", "text": "They shared one coat. Nobody shared one coats.", "reading": {"unsure": ["*Nobody* shared"]}},
+            {"id": "3", "text": "Aloe."}, {"id": "4", "text": "He had no aloetic one."}]})
+        text = self.check(self.corrections, "find", "s.json", code=1, says=[
+            "1  C1  aloes: AL-o-e\n", "2  C2  shared one coat: AL-o-e  NOT IN watch", "What helped: an accent",
+            "C3  rule  the narrator", "5 places for 3 corrections, 1 not noted"])
+        self.assertNotIn("aloetic", text)
+        self.write("a/1.wav", b"")
+        self.sound("a/1.wav", tone(9))
+        self.write("a/1.wav.heard", [["Aloe", 0.5, 1], ["here,", 1, 2], ["aloe", 5, 6], ["there", 6, 7]])
+        self.sound("a/2.wav", tone(9, rate=22050), rate=22050)
+        self.write("a/2.wav.heard", [[w, n, n + 1] for n, w in enumerate("They shared one coat. Nobody shared one coats.".split())])
+        options = ("listen", "s.json", "--audio", "a", "--out", "l.wav")
+        with WHISPER:
+            self.check(self.corrections, *options, code=1, says=[
+                "0:00  1 at 0.5 s  C1: AL-o-e  (accepted: 0:03)", "1 at 5.0 s", "1  not found in the recording",
+                "2 at 1.0 s  C2", "2 at 4.0 s  unsure: *Nobody* shared", "3  file missing", "2 places missing"])
+            self.assertGreater(os.path.getsize("l.wav"), 20 * RATE)
+            self.check(self.corrections, *options, code=1, says="exists already")
+            self.write("none.json", {"paragraphs": [{"id": "1", "text": "Nothing."}]})
+            self.check(self.corrections, "listen", "none.json", "--audio", "a", "--out", "n.wav", says="0 places missing")
+            self.assertFalse(os.path.exists("n.wav"))
+        with NO_WHISPER:
+            self.check(self.corrections, *options, code=1, says="Install faster-whisper")
+        self.write("other.csv", "a;b\n")
+        self.check(self.corrections, "find", "s.json", "--book", "other.csv", code=1, says="not a correction book")
+        self.check(self.corrections, "find", "none.json", "--book", "new.csv", says="0 places for 0 corrections")
 
     def test_syllables_without_voice(self):
         level, voice = np.zeros(20), np.zeros(20)

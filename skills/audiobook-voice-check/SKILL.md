@@ -1,11 +1,11 @@
 ---
 name: audiobook-voice-check
-description: Checks recorded narration for the faults that voice models really make before anyone has to listen to all of it - missing, added or wrong words, single sentences that sound tinny or far away, endings that rise where they should fall, passages at the wrong pitch, clicks, clipping, dropouts and earlier corrections lost in a retake, and names whose stress differs from one occurrence to the next or from the recordings of that name the user has already accepted, also across several books. Use it after every TTS recording of an audiobook, story or long narration, before mixing or delivery, and whenever a listener reports a click, a dull or "blechern" sentence, a sudden change in sound, a name stressed wrongly in one place, or a word that is not in the text.
+description: Checks recorded narration for the faults that voice models really make before anyone has to listen to all of it - missing, added or wrong words, single sentences that sound tinny or far away, endings that rise where they should fall, passages at the wrong pitch, clicks, clipping, dropouts and earlier corrections lost in a retake, and names whose stress differs from one occurrence to the next or from the recordings of that name the user has already accepted, also across several books. Keeps a book of the user's corrections and checks every new story and recording against it. Use it after every TTS recording of an audiobook, story or long narration, before mixing or delivery, and whenever a listener reports a click, a dull or "blechern" sentence, a sudden change in sound, a name stressed wrongly in one place, or a word that is not in the text.
 ---
 
 # Checking a narration
 
-Five check scripts do the listening that machines are good at. What remains is a short list of places for a human ear. A clean report means that none of the known faults was found. It does not mean the reading is good, so never tell the user that a recording "sounds good" because of it.
+Five check scripts do the listening that machines are good at, and a correction book remembers what people have heard. What remains is a short list of places for a human ear. A clean report means that none of the known faults was found. It does not mean the reading is good, so never tell the user that a recording "sounds good" because of it.
 
 The sound, level and pitch checks read WAV with 16, 24 or 32 bit and 32-bit float. Install once: `pip install numpy scipy`, plus `pip install praat-parselmouth` for the pitch and name checks and `pip install faster-whisper` for the word check and for finding the names.
 
@@ -183,6 +183,34 @@ python scripts/keep_names.py --wrong Marek --yardstick yardstick/narrator-1
 
 Go through `watch` in the reading script for each new or changed paragraph and check every item. A retake silently loses what was corrected before, and the listener notices.
 
+### The correction book
+
+`watch` belongs to one story. What the user has taught you about words and stress holds for the next one too. So keep every correction in one book for all stories, as soon as the user has accepted it:
+
+```bash
+python scripts/corrections.py add --book corrections.csv --kind stress --written "shared *one* coat" \
+  --wrong "weight on coat" --right "weight on one" --why "that there was only one is the point" \
+  --words "2027-01-02: it has to be ONE coat" --fix "a sentence with the contrast before it, cut off" \
+  --take takes/job-021_take-2.wav --start 3.1 --end 6.4
+```
+
+- **`--kind word`** for the pronunciation of a word. It is found everywhere, also with a short ending. **`stress`** for the weight inside a phrase: keep the phrase short, so that it is found again. **`rule`** for the whole reading, such as "the narrator stays calm".
+- **`--why` is the most useful part.** A phrase hardly ever comes back word for word, its reason does.
+- **Only what the user said.** Keep their own words, with the date. Don't enter what you merely suspect, and wait with the entry until they have accepted the new take.
+- **`--take`** is the accepted recording of the sentence. It is played for comparison later. Names have their own yardstick, see section 5.
+
+**Before a new story is recorded,** `corrections.py find story.json` lists the places where an entry applies, see step 4 of `audiobook-reading-direction`.
+
+**After every recording, and before the user hears anything,** cut out the places that need an ear:
+
+```bash
+python scripts/corrections.py listen story.json --book corrections.csv --audio paragraphs/ --language en --out to-hear.wav
+```
+
+The file holds each place of a correction in its sentence, followed by the accepted recording if there is one, and each phrase that the reading notes call `unsure`. The script prints the time of every place and what to listen for. If you can't listen yourself, give the file to the user with that list, and say that nobody has heard it yet.
+
+**No script decides whether the stress is right.** Length, level and pitch show it only in part, and a phrase can be stressed rightly in more than one way. So this only makes sure that no known place is forgotten, and that the user hears a minute instead of an hour. A place that is `not found` has to be looked for by hand.
+
 ## 7. Moving passages
 
 Laments, pleas, prayers and words of comfort are marked under `feeling` in the reading script, with the strength the user chose. Whether such a passage moves anyone can't be measured. So check what can go wrong, and leave the rest to the ear.
@@ -199,6 +227,7 @@ Laments, pleas, prayers and words of comfort are marked under `feeling` in the r
 Scripts can't judge these. List the places with times:
 
 - stress on the first and on the last word of paragraphs
+- every phrase marked `unsure`, and every place from the correction book (section 6 puts them into one file)
 - endings that stay level where they should fall
 - every name, on its first appearance
 - every place that the name check marked, could not measure or could not compare

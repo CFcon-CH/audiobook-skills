@@ -141,6 +141,8 @@ def check(script, source=None, approved=()):
     if not paragraphs:
         return ["The script has no paragraphs."], []
     errors, warnings = check_feelings(script)
+    if script.get("words_checked") is not True:
+        warnings.append("Nobody has looked up the loan words yet. Do it, then set words_checked to true.")
     seen, stressed = set(), 0
     for p in paragraphs:
         pid = str(p.get("id", "?"))
@@ -168,11 +170,12 @@ def check(script, source=None, approved=()):
                 errors.append(f"{pid}: reading note has no '{field}'")
         stressed += bool(note.get("stress"))
         flat = " ".join(words(text))
-        for phrase in note.get("stress", []):
-            if "*" not in phrase:
-                warnings.append(f"{pid}: no *word* marked in stress phrase: {phrase}")
-            if f" {' '.join(words(phrase))} " not in f" {flat} ":
-                errors.append(f"{pid}: stress phrase is not in the text: {phrase}")
+        for field in ("stress", "unsure"):
+            for phrase in note.get(field, []):
+                if "*" not in phrase:
+                    warnings.append(f"{pid}: no *word* marked in {field} phrase: {phrase}")
+                if f" {' '.join(words(phrase))} " not in f" {flat} ":
+                    errors.append(f"{pid}: {field} phrase is not in the text: {phrase}")
     if stressed > len(paragraphs) * 0.6:
         warnings.append(f"{stressed} of {len(paragraphs)} paragraphs have a stressed word. Keep the strongest ones.")
     for where, kind, before, old, new in unapproved(compare(script, source), approved):
@@ -200,6 +203,8 @@ def markdown(script):
         line = f"**{p['id']}** ({start}) Pace: {n.get('pace', '?')}."
         if n.get("stress"):
             line += f" Stress: {'; '.join(n['stress'])}."
+        if n.get("unsure"):
+            line += f" Unsure, to be heard: {'; '.join(n['unsure'])}."
         line += f" {n.get('sense', '')}"
         if n.get("watch"):
             line += f" Watch: {'; '.join(n['watch'])}"

@@ -19,7 +19,8 @@ Find out, or decide and say so:
 
 - **Is the wording fixed?** For an existing work, leave every word alone. Spelling, punctuation and numerals may change only if the user agrees. For the user's own text, see `references/writing-for-the-ear.md`.
 - **One narrator or a cast?** Default to one narrator who hints at the characters. It is easier to keep consistent, and it sounds like being read to.
-- **Which language and which names** need a pronunciation decision?
+- **Which language and which names** need a pronunciation decision? Loan words and other difficult words count too. `audiobook-text-preparation` finds them in step 5. Look them up before the recording, then set `"words_checked": true` at the top of the script.
+- **What has the user corrected before?** If there is a correction book from earlier stories, read all of it now, the reasons above all. See "Use what the user has corrected before" in step 4.
 - **May the user record and share this text?** Ask about rights when the work may still be in copyright.
 
 ### 2. Read the whole text for meaning
@@ -47,6 +48,7 @@ Split each paragraph into parts: narration, speech, verse. Words between two hal
 | --- | --- |
 | `pace` | "calm", "slow", "slightly quicker, then firm". Name a change if there is one. |
 | `stress` | The word that carries the sense, inside its phrase: `only *once* more`. Often empty. |
+| `unsure` | A phrase written like `stress`, if you can't decide or doubt that the voice will do it. It gets played to the user. |
 | `sense` | What happens here, what it refers back to or prepares, and what the listener should understand or feel. One to three sentences. |
 | `watch` | Known traps: a name, an unannounced speaker, an earlier correction. |
 
@@ -58,6 +60,25 @@ Split each paragraph into parts: narration, speech, verse. Words between two hal
 Put the link into `sense` in plain words ("answers his complaint from paragraph 6", "returns in the last line"). Voice models see only the text of one job, so a link that isn't written down is lost. When you change a paragraph, check the ones it links to as well.
 
 How to find the stressed word: ask which question the sentence answers, given the sentences before it. "He reached the cup to his **daughter**" answers "to whom?", since the cup is already known. New information and contrast carry the stress, known information does not. If two readings are possible, the context decides, not the grammar.
+
+**Ask this of every sentence, before the recording,** not only of those that look difficult: what does the listener know already, and what is new, asked for or set against something else? The new part carries the weight. Write a note where a voice would probably put it elsewhere. Places of these kinds had to be corrected after listening. The sentences are invented:
+
+| Sentence | A voice tends to say | The sense asks for | Because |
+| --- | --- | --- | --- |
+| The four brothers shared one coat. | one **coat** | ***one*** coat | That there was only one is the point. A number that means something is no article. |
+| Her brother went deaf in the war. She was born deaf. | born **deaf** | ***born*** deaf | Deafness is known. How it came is new. The contrast can also be unspoken, when everyone would assume the other thing. |
+| He rose earlier than the baker. | **earlier** than the baker | earlier than the ***baker*** | The comparison tells how early that was. |
+| She handed the cup to her daughter. | the **cup** | to her ***daughter*** | The cup was there before. |
+
+If you can't decide, or if the whole meaning hangs on one word, put the phrase under `unsure`. After the recording, `audiobook-voice-check` cuts these places into one short file, so that the user hears a minute and not the whole chapter.
+
+**Use what the user has corrected before.** `audiobook-voice-check` keeps a correction book for all stories: what was wrong, what is right and why. When the notes are written, hold the script against it, with the script `corrections.py` of that skill:
+
+```bash
+python corrections.py find story.json --book corrections.csv
+```
+
+It lists every place where a correction applies and fails until each one is noted under `watch` with its number, for example `C4: the contrast is *one*`. For a word, one note in the whole script is enough, because its spelling is settled once in the names list. If a correction doesn't fit a place, write that: `C4: not here, the coat is what counts`. It can only find the same words. So read the reasons as well and look for sentences of the same kind. A corrected "*one* coat" also speaks for "*one* bed".
 
 Write notes that describe the scene, not only an emotion. "He asks for his life and does not cry" gives a reader more than "sad".
 
@@ -108,7 +129,7 @@ python scripts/check_reading.py story.json --source original.txt --markdown stor
 
 Run the scripts from the folder that holds the project, and call them by their full path. They only read and write inside that folder, so that a wrong path or paragraph id can't touch anything else.
 
-It confirms that the wording, the punctuation and the case still match the source, that parts add up to their paragraph, that every paragraph has a note, that the moving passages were looked for and decided, and that every stress phrase really occurs in the text. It also writes a readable version for the user.
+It confirms that the wording, the punctuation and the case still match the source, that parts add up to their paragraph, that every paragraph has a note, that the moving passages were looked for and decided, and that every phrase under `stress` and `unsure` really occurs in the text. It also reminds you if nobody has looked up the loan words. It also writes a readable version for the user.
 
 **Changes that the user wants**, such as one style of quotation marks or a corrected misprint, have to be approved one by one and not waved through. Let the script list them:
 
@@ -130,7 +151,7 @@ Then check by eye:
 
 Give the user the overview from step 2, the character hints and a few typical notes. Have a sample of two to four minutes recorded before the whole text. Choose one that holds calm narration, a dialogue and a difficult name.
 
-The user's ear decides. When they correct something, work out the rule behind it, apply it to the rest of the text and add it to `watch`, so that a later re-recording doesn't lose it.
+The user's ear decides. When they correct something, work out the rule behind it, apply it to the rest of the text and add it to `watch`, so that a later re-recording doesn't lose it. Write it into the correction book too, so that the next story starts with it.
 
 ## Reading script format
 
@@ -142,6 +163,7 @@ UTF-8 JSON. The other audiobook skills in this collection read the same file. `e
   "language": "en",
   "overview": "What the story is about, turning points, returning phrases.",
   "feelings_checked": true,
+  "words_checked": true,
   "characters": {"Mara": "Tired, dry humour. Firm once she has the key."},
   "paragraphs": [
     {
@@ -156,6 +178,7 @@ UTF-8 JSON. The other audiobook skills in this collection read the same file. `e
       "reading": {
         "pace": "calm, slower at the end",
         "stress": ["looked at the *well*"],
+        "unsure": [],
         "sense": "He answers without speaking. Leave the listener a moment to notice.",
         "watch": []
       },
