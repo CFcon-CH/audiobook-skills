@@ -80,6 +80,8 @@ python corrections.py find story.json --book corrections.csv
 
 It lists every place where a correction applies and fails until each one is noted under `watch` with its number, for example `C4: the contrast is *one*`. For a word, one note in the whole script is enough, because its spelling is settled once in the names list. If a correction doesn't fit a place, write that: `C4: not here, the coat is what counts`. It can only find the same words. So read the reasons as well and look for sentences of the same kind. A corrected "*one* coat" also speaks for "*one* bed".
 
+**Divide long sentences into steps.** Where a new step begins without a mark, note it in `watch`, with a stroke at each place: `steps: She took the lamp from the wall | and went down to the river | and called his name`. Only in long sentences, and not before every "and". The text itself stays as the author wrote it.
+
 Write notes that describe the scene, not only an emotion. "He asks for his life and does not cry" gives a reader more than "sad".
 
 Read `references/reading-craft.md` before you write the notes. It covers sentence melody, pauses, tension, characters and the mistakes listeners noticed.

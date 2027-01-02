@@ -28,7 +28,7 @@ Items marked *(tested)* come from recordings of several classic tales, in which 
 | Ellipsis | The thought is left hanging. Don't close it. |
 | New paragraph | A new step: another speaker, place or time. A longer pause. |
 
-In a sentence of several lines the commas and semicolons show its joints. Read from joint to joint, and let only the last part close.
+In a sentence of several lines the commas and semicolons show its joints. Read from joint to joint, and let only the last part close. Some joints carry no mark, often before an "and" that opens a new step. They get a tiny pause too, see "Pauses" in `reading-craft.md`.
 
 ## 2. Quotation marks: who is speaking
 

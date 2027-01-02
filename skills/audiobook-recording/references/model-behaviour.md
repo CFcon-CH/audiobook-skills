@@ -36,7 +36,8 @@ From 39 laments, invocations and words of comfort in five German stories with tw
 - The official guide says Eleven v4 does not support SSML `<break>` tags. Use punctuation and paragraphs.
 - Pauses after sentences came out at about 0.45 s. For calm narration, lengthen them to about 0.8 s while editing.
 - After an inserted phrase between commas there is often no pause at all. Add about 0.3 s where the sense needs it.
-- A blank line between pieces gives a pause that is easy to cut at.
+- A comma before an "and" that opens a new step gives a tiny pause. In one sample of 65 s, the places with a pause where the original has no mark rose from 3 to 8. The listener heard only a small difference, so use it for new recordings and leave finished ones alone.
+- **Known limit: the voice sinks at commas.** A good reader keeps the voice up inside a sentence and lowers it only at the end. Five takes with two voices didn't get there, neither with directions ("keeps the voice lifted until the full stop", "suspended intonation at commas") nor with other marks. Don't spend credits on it until the model changes.
 
 ## Stress
 
