@@ -9,7 +9,7 @@
 <p align="center"><b><a href="https://cfcon-ch.github.io/audiobook-skills/">🌐 Website & sample</a></b></p>
 
 🎧 **Listen**, made the way these skills describe it:
-[German · *Der Wasserträger und der versiegelte Brunnen*](https://cfcon-ch.github.io/audiobook-skills/#listen), 1:19 from an original story. From 0:56 the calm reading turns *heartrending*.
+[German · *Der Wasserträger und der versiegelte Brunnen*](https://cfcon-ch.github.io/audiobook-skills/#listen), 1:14 from an original story. The narrator stays calm. From 1:00 the voice in the jug speaks, *heartrending*.
 One AI voice reads everything, the narrator and the characters. The music was composed for the story and played with sampled instruments. The picture is AI-generated.
 
 A voice model can pronounce every word and still miss the story. It stresses the wrong word, lifts its voice where a sentence should come to rest, and reads an answer as if it had never heard the question. Five skills teach an AI agent to do what a good narrator does before opening their mouth: read to the last page, understand, and only then speak. Three more keep a long production together, from the first approved price to the last check before release. A ninth knows how oriental music is built, for stories that need it and for music of its own.
