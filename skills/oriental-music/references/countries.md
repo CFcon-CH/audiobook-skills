@@ -28,7 +28,7 @@ Short pieces made with the Egyptian, Turkish, Lebanese and Persian recipes were 
 **Settle the direction first** [W]. Ask the user which one they want, and keep to it in the whole piece:
 
 - **Traditional:** only acoustic instruments and forms that were handed down. No synthesiser, no electric bass, no electronic drums, no modern beat. Leave out patterns marked as modern in the tables. This is the default if nobody has said anything.
-- **Cinematic:** the same traditional material with broad real strings in unison and octaves, deep drums, a wide room and one long arc. Still no chord progressions.
+- **Cinematic:** the same traditional material with broad real strings in unison and octaves, deep drums, a wide room and one long arc. Still no chord progressions. A plan that worked is in section 11.
 - **Modern:** only if the user asks for it.
 
 In the rhythm lines, one character is one sixteenth: D = dum, T = tak, t and k = quiet filling strokes, K = a clear second bright stroke, G = the low counter layer, - and _ = no new stroke.
@@ -159,6 +159,24 @@ Four samples of about 80 seconds each, accepted by one listener. Take them as a 
 **The curve they share** [M]: a free beginning at about -18 to -20 LUFS, the theme at about -14, the valley at about -17 to -19, the climax at about -11. The climax begins after about 85 percent of the piece and has the most drum strokes.
 
 **Substitutes that were accepted:** a zurna for the mizmar, two zurnas 10 cents apart for the mijwiz, a saz for the buzuq, a hard-struck kanun for the santur, a tanbur for the setar, a kemence for the kamanche. Name them openly every time all the same.
+
+### The cinematic version (Howara, 97 seconds)
+
+Accepted by ear by the same listener. Build it from a finished folk sample: melody, tuning and groove stay recognisable, and strings, space and one long arc are added. Loudness in LUFS [M].
+
+| Time | What happens | Loudness |
+| --- | --- | --- |
+| 0:00 | Wide space: a low drone of cellos and basses, ney alone, single davul strokes as if from far away | -21.9 |
+| 0:19 | The strings play the theme in unison at half speed, frame drums build up the pulse | -18.0 |
+| 0:36 | The full groove, zurnas and saz with the theme, the strings answer in octaves | -13.4 |
+| 0:57 | Valley: oud alone over the drone, the drums go on softly | -18.2 |
+| 1:07 | Rise | -12.4 |
+| 1:15 | Climax: the theme in three octaves, deep drums, daf, claps | -10.4 |
+| 1:32 | One last stroke together, long decay | |
+
+- One pulse from the start (here from 114 to 118 BPM). The slow theme counts in half time. It is never slowed down under running drums. [W]
+- Retune the strings note by note (here at most 10 cents off) and compensate for slow attacks (here 0 to +8 ms). [M]
+- The width comes from the room and the registers. The core of the drums stays dry. [W]
 
 ## 12. Sources
 
