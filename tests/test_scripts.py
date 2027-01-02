@@ -619,6 +619,47 @@ def told(text):
     return {"type": "narration", "text": text}
 
 
+class ReleaseOnMerge(unittest.TestCase):
+    """The script that publishes a merged version, with a stand-in for gh."""
+
+    version = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["version"]
+
+    def publish(self, *tags, notes=None):
+        folder = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder)
+        shutil.copytree(ROOT / ".claude-plugin", folder / ".claude-plugin")
+        shutil.copytree(ROOT / ".github", folder / ".github")
+        if notes is not None:
+            (folder / f".github/releases/{self.version}.md").write_text(notes, encoding="utf-8")
+        gh = folder / "gh"
+        gh.write_text('#!/bin/sh\nif [ "$1" = api ]; then cat "$RUNNER_TEMP/tags"; else printf "%s\\n" "$@" > "$RUNNER_TEMP/call"; fi\n')
+        gh.chmod(0o755)
+        (folder / "tags").write_text("".join(f"{t}\n" for t in tags))
+        env = {**os.environ, "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}", "RUNNER_TEMP": str(folder),
+               "GITHUB_REPOSITORY": "o/r", "GITHUB_SHA": "abc"}
+        run = subprocess.run(["bash", ".github/scripts/release.sh"], cwd=folder, env=env, capture_output=True, text=True)
+        call = folder / "call"
+        text = folder / "notes.md"
+        return run, call.read_text().splitlines() if call.exists() else None, text.read_text(encoding="utf-8") if text.exists() else None
+
+    def test_a_new_version_is_published_with_its_notes(self):
+        run, call, notes = self.publish("v1.0.0", f"v{self.version}0")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(call[:3], ["release", "create", f"v{self.version}"])
+        self.assertIn("abc", call)
+        self.assertTrue(call[call.index("--title") + 1].startswith(self.version))
+        self.assertFalse(notes.startswith(("#", "\n")))
+
+    def test_a_published_version_stays_untouched(self):
+        run, call, _ = self.publish(f"v{self.version}")
+        self.assertEqual((run.returncode, call), (0, None))
+
+    def test_notes_without_a_title_stop_it(self):
+        run, call, _ = self.publish(notes="No title\n\nText\n")
+        self.assertEqual((run.returncode, call), (1, None))
+        self.assertIn("first line", run.stderr)
+
+
 class MovingPassages(unittest.TestCase):
     CFG = {"narration": "calm"}
 
