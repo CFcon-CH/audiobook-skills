@@ -88,7 +88,7 @@ A good narrator stays calm for an hour and then, for one sentence, breaks your h
 - **They look for it.** Before anything is recorded, the reading skill finds the laments, pleas, prayers and words of comfort by reading the story, not by searching for words.
 - **You choose.** For each passage it suggests a strength and says why: *moving* or *heartrending*. You decide, and you can hear both first.
 - **No recording without it.** As long as one passage is open, no job is built.
-- **Everything around it stays quiet.** The direction changes right before the words it is for, and the whole passage is spoken in one breath.
+- **The character weeps, the narrator doesn't.** Only words that a character says or sings get the feeling. The narrator stays calm, even in "then she wept". The direction changes right before the words it is for, and the whole passage is spoken in one breath.
 
 ## They know how oriental music is built
 

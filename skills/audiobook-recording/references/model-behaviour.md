@@ -17,14 +17,14 @@ From 39 laments, invocations and words of comfort in five German stories with tw
 
 | Strength | Direction | For |
 | --- | --- | --- |
-| moving | `soft, slow, tender, moved, sorrowful` | Comfort, counsel. For narrated sentences add `storytelling` at the end. |
+| moving | `soft, slow, tender, moved, sorrowful` | Comfort, counsel |
 | | `slow, tender, loving, deeply moved, warm` | Comfort, warmer |
 | heartrending | `slow, heartbroken, pleading, trembling voice, close to tears` | Lament, fear of death, verse, love song |
 | | `crying, heartbroken, trembling voice` | Speech under tears |
 | | `slow, humble, praying, heartbroken, trembling voice, close to tears` | Prayer |
-| | `slow, heartbroken, sorrowful, trembling voice, close to tears, storytelling` | Narrated sentence |
 
-- **Change the direction inside the job**, right before the quotation mark: `[calm, soft, sad, storytelling] She wept and called: [slow, heartbroken, pleading] "O my child!" [calm, soft, sad, storytelling] No one answered.`
+- **Change the direction inside the job**, right before the quotation mark: `[calm, warm, storytelling] She wept and called: [slow, heartbroken, pleading] "O my child!" [calm, warm, storytelling] No one answered.`
+- **The narrator keeps the usual direction**, the same as in the rest of the book. We first gave the narrated sentences around a lament a sad direction (`sad`, `hushed`, `moved`). The narrator then sounded miserable, and the listener rejected it: only the words of the character may carry the feeling.
 - **The effect comes from pitch and the sound of the voice, not from pace.** Against the earlier calm reading, heartrending passages were about 1.8 semitones higher (from -1.1 to +5.4), moving ones stayed at the same pitch and were 1.4 dB quieter. The length hardly changed, and the longest pauses even became shorter. So don't slow the audio down or lengthen pauses to add feeling.
 - The shortest jobs had about 80 characters, the longest lasted about 65 s.
 - Of 37 passages, 34 were clean in the first take, two in the second and one in the third.

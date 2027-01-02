@@ -120,6 +120,9 @@ def check_feelings(script):
     found = feelings(script)
     for pid, x in found:
         f = x["feeling"]
+        if x.get("type") not in ("speech", "verse"):
+            errors.append(f"{pid}: only speech and verse can be moving, the narrator stays calm: {x.get('text', '')[:40]}")
+            continue
         if f.get("suggested") not in STRENGTHS or not f.get("why"):
             errors.append(f"{pid}: a moving passage needs 'suggested' ({' or '.join(STRENGTHS)}) and 'why'")
         if not f.get("strength"):
