@@ -16,7 +16,7 @@ python scripts/production.py status
 python scripts/production.py check
 ```
 
-`status` shows every chapter, the next step, the open points, and which file counts for which part. `check` compares every file with its entry. Trust these two more than your memory, a summary or a file name such as `final_v3`. Settle what `check` reports before you go on.
+`status` shows every chapter, the next step, the open points, and which file counts for which part. `check` compares every file with its entry. Trust these two more than your memory, a summary or a file name such as `final_v3`. Settle what `check` reports before you go on. Before a new story or chapter, also read the correction book that `audiobook-voice-check` keeps for all stories (section 6 there).
 
 If there is a production but no logbook yet, set one up from what you can prove: files that exist and approvals you can quote. Ask the user about the rest. Don't guess an approval.
 

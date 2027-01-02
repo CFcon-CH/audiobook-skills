@@ -51,8 +51,12 @@ class Reading(unittest.TestCase):
         s["paragraphs"][1]["reading"]["stress"] = ["for *eight* years"]
         s["paragraphs"][2]["parts"].pop()
         s["paragraphs"][3]["parts"][0]["speaker"] = ""
-        errors = " ".join(reading.check(s)[0])
-        for text in ("stress phrase", "do not add up", "without a speaker"):
+        s["paragraphs"][1]["reading"]["unsure"] = ["seven *months*", "the town"]
+        errors, notes = map(" ".join, reading.check({**s, "words_checked": False}))
+        self.assertIn("looked up the loan words", notes)
+        self.assertIn("no *word* marked in unsure phrase: the town", notes)
+        self.assertIn("Unsure, to be heard: seven *months*; the town.", reading.markdown(s))
+        for text in ("unsure phrase is not", "stress phrase", "do not add up", "without a speaker"):
             self.assertIn(text, errors)
 
 

@@ -51,6 +51,7 @@ The meaning can override the table. An answer that settles a matter must land on
 - One idea per sentence, one carrier word at most. Many sentences need none.
 - Lift the word slightly. Let the whole sentence carry and the last word fade out calmly. Strong stress was heard as euphoric or artificial. *(tested)*
 - New information and contrast are stressed. Function words at the start of a sentence ("One tells...", "In order to...") are not. Voice models tend to stress the first word, so note it in `watch`. *(tested)*
+- A number that means something is stressed, an article is not: they shared *one* coat. Before a word that everyone knows by now, the weight moves to what is said about it: she was *born* deaf. *(tested)*
 - Fixed phrases have fixed stress. "One well after the *other*" is one unit, and a wrong stress there is noticed at once. *(tested)*
 - Never stretch words afterwards in an audio editor. It was heard as distortion. *(tested)*
 

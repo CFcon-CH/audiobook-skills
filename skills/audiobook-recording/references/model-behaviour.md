@@ -46,6 +46,8 @@ From 39 laments, invocations and words of comfort in five German stories with tw
 | The last word of an answer fades away | Include the line it answers, and end with a full stop instead of a comma |
 | A line that ends with a colon rises at the end | Record it with a full stop |
 | One word needs weight | Try the plain sentence with context first, then capitals (`DU`). Accents on the vowel are the strongest and often too much |
+| The weight sits on the wrong word of a phrase ("born **deaf**" instead of "**born** deaf") | Put a sentence before it that names the contrast ("I only went *blind* later."), leave a pause after it and cut it off there. In one phrase, in two places of a book, this moved the weight, while capitals and `[emphasized]` didn't |
+| The weight has to move to a noun later in the sentence | `[emphasized]` right before the noun worked in one sentence, recorded with the sentences around it. Shifting pitch and level in the finished take was rejected |
 | Too much weight | Remove capitals and accents, and add a sentence before it |
 
 ## Names
@@ -56,6 +58,7 @@ From 39 laments, invocations and words of comfort in five German stories with tw
 - If the accent does not move the stress in one sentence, write the stressed syllable as a word of its own, in ordinary spelling. For a two-syllable name with the stress at the end, the pattern is `ma Reck` for `Marek`. In one name on Eleven v4 this worked in a sentence where the accent, capital letters and IPA between slashes hardly helped. IPA made the syllable only partly longer.
 - In the take that was accepted, a comma stood before the split name. It left a short pause that had to be trimmed. Listen for a gap inside the name too.
 - This was tested on one name only. Try the accent first, because it is simpler, and keep the split form for the places where it fails.
+- If two vowels at the end of a loan word run together, a diaeresis separates them. `Áloë` gave three syllables with the stress on the first. Tested on this one word.
 - Double vowels (`Saliim`) sounded unnatural.
 - The official guide also allows IPA between slashes, for example `/haˈruːn/`. We tried it on one name only, where it did not move the stress enough.
 

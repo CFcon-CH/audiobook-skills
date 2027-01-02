@@ -31,6 +31,8 @@ Idris;Idrís;stress on the second syllable
 
 An approved test does not make every later sentence right. The same spelling can come out with a different stress in one place of the book. Add a column `stress` (`2/2` is the second of two syllables), and `audiobook-voice-check` compares every occurrence of a name with all the others. `build_jobs.py` ignores the column.
 
+Ordinary loan words belong in this list as well, not only names. A listener stopped at a plant name that nobody had thought of checking. `audiobook-text-preparation` lists the candidates (step 5 there). Look them up in a pronouncing dictionary and note the source in a column `source`.
+
 Keep one names list for all books of a series, and keep the accepted recordings of each name as well. `audiobook-voice-check` files them per narrator and measures every later recording against them (section 5 there).
 
 Numbers and abbreviations work the same way. `audiobook-text-preparation` lists them in a second CSV, and `--names` takes both: `--names names.csv readings.csv`.
@@ -77,7 +79,7 @@ Put the old reading, `moving` and `heartrending` one after the other into one fi
 
 Each moving passage gets a job of its own, together with the narrated sentence before and after it. Those keep the narrator's usual direction, and it changes right before the words of the character. Record such a job in one go and cut only in its outer pauses, from about 0.4 s. Keep a whole song or poem in one job. Up to about 1,100 characters went well.
 
-Before you send anything, go through `jobs.json` and compare it with the notes. For stressed words and traps in `watch`, adjust the `text` of the piece by hand where the model needs help.
+Before you send anything, go through `jobs.json` and compare it with the notes. For stressed words and traps in `watch`, adjust the `text` of the piece by hand where the model needs help. If the correction book of `audiobook-voice-check` has an entry for the place, start with what helped there (`fix`).
 
 **After the user has approved a take**, write its file name into `take` of that job, for example `"take": "job-003_take-2.wav"`. That is how the next step knows which version counts. A job without it counts as not recorded.
 
@@ -134,7 +136,7 @@ Recording a whole paragraph again costs more and risks everything in it that was
    If the sentence holds a name, measure it first against the accepted occurrences of that name (section 5 there: length, level and pitch of the stressed syllable). A longer vowel alone is not enough: two retakes with a longer vowel than the faulty one were still rejected by ear.
 6. **Mix, master and package again** once, after the last correction, not after each one.
 
-Add every accepted correction to `watch` in the reading script. **A new recording loses all earlier corrections in it**, so check each one again before delivery. Keep old versions and give replacements a new version number.
+Add every accepted correction to `watch` in the reading script, and to the correction book with its reason, the user's words and the accepted take (`audiobook-voice-check`, section 6). **A new recording loses all earlier corrections in it**, so check each one again before delivery. Keep old versions and give replacements a new version number.
 
 For scale: in one production, 59 places in five finished pieces, about 226 minutes in total, were replaced for about 43 credits, where one of those pieces alone had cost several times as much to record. Your price depends on your provider.
 
