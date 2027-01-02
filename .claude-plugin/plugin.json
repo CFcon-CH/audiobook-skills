@@ -1,7 +1,7 @@
 {
   "name": "audiobook-skills",
   "description": "Nine skills: eight for making audiobooks with AI voices (text preparation, reading direction, recording, voice check, mix and packaging, production management, continuity of a series, release check) and one for oriental music.",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "license": "Apache-2.0",
   "author": {
     "name": "CFcon"
