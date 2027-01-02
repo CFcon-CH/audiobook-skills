@@ -11,6 +11,8 @@ The input is a reading script as described in `audiobook-reading-direction`. If 
 
 The examples use ElevenLabs Eleven v4, where most of this was learned. The method applies to other models, but the exact spelling tricks do not. Read `references/model-behaviour.md` before you write directions or respell names.
 
+**First find out what the user has.** An account with an online service, a model on their own computer, or nothing yet? Ask, don't assume. The scripts here never contact a service. They write the jobs, and you send them with the tool, API or local model that the user gave you access to, after the price is approved. Without such access, hand the user the text of each job to paste in, and ask for the recordings back with the job number in the name, for example `job-003_take-1.wav`.
+
 ## Workflow
 
 ### 1. Voice
@@ -54,6 +56,8 @@ A direction is a short list of attitudes for the model, such as `calm, warm, sto
   "price": {"per_chars": 50, "credits": 0.23}
 }
 ```
+
+**With another model, look up first how it takes directions.** `text` in a job begins with the direction in square brackets, as Eleven v4 reads it. A model that doesn't know this form may read the brackets aloud. Then send `direction` on its own and build the text from `pieces`. In a moving passage the direction changes in the middle of a piece, so send each stretch separately there, or ask the user whether one direction for the whole passage is good enough. Qwen3-TTS, for example, has a separate field `instruct`, and according to its documentation only the 1.7B variants CustomVoice and VoiceDesign follow it. We haven't tested these skills with it. For a local model leave `price` out of the config, because it costs no credits.
 
 `voice_id`, `model` and `settings` are written into every job, because a sentence recorded with another voice is another recording. Use the names and values of your provider. `paragraphs` overrides the narrator for single paragraphs. Look up the current price of your provider. The one above is only an example.
 
