@@ -16,6 +16,29 @@ A voice model can pronounce every word and still miss the story. It stresses the
 
 They grew out of several hours of German audiobook and one very attentive listener. They work with [Claude Code](https://code.claude.com) and other agents that read `SKILL.md` files.
 
+## What you need to bring
+
+The skills are instructions and scripts. They bring no voice, no music and no credits.
+
+| | What you need | Good to know |
+| --- | --- | --- |
+| **An agent** | [Claude Code](https://code.claude.com), or another agent that reads `SKILL.md` files and can run Python | See [Install](#install) |
+| **A text** | Your own story, or a book that you may use | |
+| **A voice** | One of the two ways below | Not needed to prepare a text or to plan music |
+| **Tools** | Python 3.9 or newer and `ffmpeg`, for some checks a few packages | See [Requirements](#requirements) |
+| **Music, if you want any** | Your own recordings, or instruments and a music program | The skills plan and check, they don't play |
+
+**The voice, two ways:**
+
+1. **An online service.** For example [ElevenLabs](https://elevenlabs.io/docs/overview/capabilities/text-to-speech/eleven-v4) itself, or a platform that offers its model Eleven v4, such as [Higgsfield](https://higgsfield.ai/text-to-speech). You need an account there, and usually credits.
+2. **A model on your own computer.** For example [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), which is open under Apache-2.0 and speaks ten languages, English and German among them. You install it yourself, a good graphics card helps, and no credits are needed.
+
+**What is tested:** only Eleven v4, in German. Other models can use the same reading notes and jobs, but we haven't tested these skills with them. Expect to find your own spelling tricks, and try one page first. Directions in square brackets are made for Eleven v4. Qwen3-TTS takes them separately, and not in every variant, see [`audiobook-recording`](skills/audiobook-recording/SKILL.md).
+
+**Who sends the text to the voice?** Not the scripts. They write a file with the finished jobs and the price, `jobs.json`. Once you have agreed to the price, your agent sends the jobs, if you gave it access to the service or the model. Otherwise you paste them in yourself and save the recordings.
+
+**Before you publish,** read the terms of your voice. ElevenLabs, for example, allows [commercial use only for what was made on a paid plan](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform). Some models that you can download are for non-commercial use only. Looked up on 2 January 2027.
+
 ## The nine skills
 
 | | Skill | Its part |
@@ -109,7 +132,7 @@ Under a narrator, the calm rules of the mixing skill come first. The patterns ar
 
 ## What they leave to you
 
-- **The voice.** You bring your own account with a voice provider. The skills send nothing there and spend no credits.
+- **The voice.** You bring your own, from an online service or a model on your computer, see [What you need to bring](#what-you-need-to-bring). The scripts send nothing there and spend no credits.
 - **The sound of the music.** They plan and check music, but they bring no instruments or samples, and they don't control a DAW or mastering software. For the mix they give starting values for level and loudness.
 - **The last word.** No script knows whether a reading is moving. Very short faults, under about half a second, and endings that merely stay level can also slip through.
 - **The rights.** The release check asks for proof, but it can't judge it, and it is no legal advice. Make sure that you may use the text and the music, and say that the voice is AI-generated when you share the result.
@@ -140,7 +163,7 @@ Then ask, for example: *"Here is my story. Work out how it should be read and pr
 - `check_continuity.py`: `pip install numpy scipy praat-parselmouth` and the skill `audiobook-voice-check` beside it, unless you compare without recordings
 - `make_m4b.py`, `check_master.py` and `check_release.py`: `ffmpeg`
 - For PDFs: `pdftotext`, part of Poppler
-- An account with a text-to-speech provider
+- A voice: an account with a text-to-speech service, or a model on your own computer
 
 The scripts only read and write inside the folder you start them from. Start them in your project folder. A result that exists already is never replaced, unless you add `--overwrite`.
 
@@ -172,4 +195,4 @@ Before version 1.1.0 we looked at how others solve the work around the reading. 
 
 ## License
 
-Apache-2.0, see [LICENSE](LICENSE). The sample and its picture in `docs/assets` are not part of that licence, all rights reserved. Not affiliated with or endorsed by Anthropic or ElevenLabs.
+Apache-2.0, see [LICENSE](LICENSE). The sample and its picture in `docs/assets` are not part of that licence, all rights reserved. Not affiliated with or endorsed by Anthropic, ElevenLabs or any other provider named here.
