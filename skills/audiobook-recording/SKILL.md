@@ -79,7 +79,7 @@ Put the old reading, `moving` and `heartrending` one after the other into one fi
 
 Each moving passage gets a job of its own, together with the narrated sentence before and after it. Those keep the narrator's usual direction, and it changes right before the words of the character. Record such a job in one go and cut only in its outer pauses, from about 0.4 s. Keep a whole song or poem in one job. Up to about 1,100 characters went well.
 
-Before you send anything, go through `jobs.json` and compare it with the notes. For stressed words and traps in `watch`, adjust the `text` of the piece by hand where the model needs help. If the correction book of `audiobook-voice-check` has an entry for the place, start with what helped there (`fix`).
+Before you send anything, go through `jobs.json` and compare it with the notes. For stressed words and traps in `watch`, adjust the `text` of the piece by hand where the model needs help. For the `steps` of a long sentence, put a comma where a stroke stands and none is written. Do that only here in the job, never in the reading script, because readers get that text. If the correction book of `audiobook-voice-check` has an entry for the place, start with what helped there (`fix`).
 
 **After the user has approved a take**, write its file name into `take` of that job, for example `"take": "job-003_take-2.wav"`. That is how the next step knows which version counts. A job without it counts as not recorded.
 
@@ -106,7 +106,7 @@ Record the sample chosen in the reading notes. After approval, record section by
 ### 7. Cut, check, join
 
 1. Cut each take at the pauses between its pieces. Word timestamps from a speech recogniser help to find them. Cut in the silence, never inside a word.
-2. Join the pieces of each paragraph into one WAV named `<id>.wav`. Use about 0.5 s between a tag and the speech after it, about 0.45 s before narration that continues the sentence and about 0.8 s between sentences.
+2. Join the pieces of each paragraph into one WAV named `<id>.wav`. Use about 0.5 s between a tag and the speech after it, about 0.45 s before narration that continues the sentence and about 0.8 s between sentences. Keep the pauses after sentences even, mostly 0.6 to 1.0 s, with about 0.6 s at a semicolon. Lengthen the short ones inside a take as well, in the silence.
 3. Match the loudness of the takes to each other.
 4. Run `audiobook-voice-check` before the user hears anything.
 5. Join the paragraphs:

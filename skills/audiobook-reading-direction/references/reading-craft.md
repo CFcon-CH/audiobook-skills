@@ -32,7 +32,7 @@ What makes a reading sound like a person telling a story. Items marked *(tested)
 | Semicolon | falls slightly, with a longer pause than a comma |
 | Colon before speech | stays open, short pause |
 
-This table fits German and largely English. Check it for other languages.
+This table fits German and largely English. Check it for other languages. It says how the sentence should sound. A voice model may still lower the voice at a comma, see "Pauses" in `model-behaviour.md` of `audiobook-recording`.
 
 The meaning can override the table. An answer that settles a matter must land on its last word, even in the middle of a dialogue. *(tested)*
 
@@ -42,6 +42,8 @@ The meaning can override the table. An answer that settles a matter must land on
 
 - Every punctuation mark should be audible. Listeners described readings without this as "glued together". *(tested)*
 - A pause separates units of meaning and never splits a word group.
+- **Read a long sentence in steps.** Where a new step of the action or the thought begins, a tiny pause of about 0.2 s helps the listener to follow, even without a mark in the text. Most often that is before an "and": *She took the lamp from the wall | and went down to the river | and called his name.* Not before every "and": *bread and salt* and *she sat and waited* stay together. *(measured on a narrator who reads long sentences clearly)*
+- **Keep the pauses after sentences even,** mostly 0.6 to 1.0 s. If one sentence runs straight on and the next is followed by a long gap, the reading sounds restless. Longer pauses keep their effect at turning points.
 - Pauses after a full sentence let it sink in. Do not scatter them inside short pieces.
 - Put a longer pause before a revelation, at a change of level, and around an unannounced speaker.
 - Some older texts leave out commas that a listener needs. Mark those places as a pause in `watch` rather than changing the text.
@@ -78,8 +80,10 @@ For a calm narrator. The third column shows averages from [1].
 | Measure | Calm narrator, our target | Storytellers in [1] |
 | --- | --- | --- |
 | Words per minute, pauses included | 120 to 145 | not given |
-| Pause between sentences | 0.8 to 1.0 s | 1.3 s (newsreaders 0.5 s) |
+| Pause between sentences | mostly 0.6 to 1.0 s, even | 1.3 s (newsreaders 0.5 s) |
+| Pause at a semicolon | about 0.6 s | not given |
 | Pause inside a sentence | 0.25 to 0.4 s | 0.4 s |
+| Tiny pause at a new step, without a mark | about 0.2 s | not given |
 | Pause at turning points | 1.5 to 2.5 s, rarely | 1.04 s before a revelation |
 | Pitch range, 10th to 90th percentile | 5.5 to 7 semitones | not given |
 | Pause between paragraphs | about 1.8 s | not given |
