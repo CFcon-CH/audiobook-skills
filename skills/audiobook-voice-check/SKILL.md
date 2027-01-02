@@ -173,7 +173,8 @@ python scripts/keep_names.py --wrong Marek --yardstick yardstick/narrator-1
 
 - With fewer than three usable recordings in the yardstick, the script says so and compares the book with itself, as above.
 - If the stressed syllable of a name is usually strong for less than 40 ms, its length says nothing. The script leaves that name to the ear.
-- A vowel that is a little too long is not found. Neither is a fault that the whole yardstick shares, nor a missing rise of the voice where length and level are right.
+- A vowel that is a little too long is not found. Neither is a fault that the whole yardstick shares.
+- Pitch belongs to the melody of the sentence. In one place that a listener confirmed as right, the voice fell by 3 semitones on the stressed syllable. So pitch is a hint at most, never a reason to call a name wrong.
 - A passage full of feeling shifts the pitch. Listen before you call it a fault.
 
 **If the user finds a name wrong, record the whole passage again,** from pause to pause, and never cut the name alone into the old sentence. We tried that, and the listener heard the cut. Name the price first, measure the retake against the yardstick, and file it once the user has accepted it.
