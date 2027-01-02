@@ -11,12 +11,11 @@ import sys
 
 IDENTITY = ("voice_id", "model", "settings")
 STRENGTHS = ("moving", "heartrending")
+CHARACTER = ("speech", "verse")  # only what a character says or sings is moving, never the narrator
 # Starting values, learned with one voice. The config can replace each of them under "feelings".
 FEELINGS = {
     "moving": "soft, slow, tender, moved, sorrowful",
-    "moving narration": "soft, slow, tender, moved, sorrowful, storytelling",
     "heartrending": "slow, heartbroken, pleading, trembling voice, close to tears",
-    "heartrending narration": "slow, heartbroken, sorrowful, trembling voice, close to tears, storytelling",
 }
 QUOTES = "\"'»«›‹„“”‚‘’ "
 
@@ -69,13 +68,14 @@ def split_last(text):
 
 
 def strength(part):
-    return (part.get("feeling") or {}).get("strength")
+    """How strongly a part is read. The narrator stays calm, also when older scripts mark a narrated sentence."""
+    return (part.get("feeling") or {}).get("strength") if part["type"] in CHARACTER else None
 
 
 def undecided(script):
     """Moving passages for which nobody has chosen yet how strongly they are read."""
     return [(str(p["id"]), x) for p in script["paragraphs"] for x in p["parts"]
-            if x.get("feeling") and strength(x) not in (*STRENGTHS, "calm")]
+            if x.get("feeling") and x["type"] in CHARACTER and strength(x) not in (*STRENGTHS, "calm")]
 
 
 def lead_in(parts):
@@ -93,7 +93,7 @@ def lead_in(parts):
 
 def lead_out(parts):
     """The same for the sentence after it. The rest of the narration stays at the front of parts."""
-    if not parts or parts[0]["type"] != "narration" or strength(parts[0]) in STRENGTHS:
+    if not parts or parts[0]["type"] != "narration":
         return []
     part = parts.pop(0)
     first, rest = split_tag(part["text"])
@@ -154,8 +154,7 @@ def pieces(paragraph):
 
 def direction(unit, paragraph, cfg):
     if strength(unit) in STRENGTHS:
-        kind = strength(unit) + (" narration" if unit["type"] == "narration" else "")
-        return unit["feeling"].get("direction") or {**FEELINGS, **cfg.get("feelings", {})}[kind]
+        return unit["feeling"].get("direction") or {**FEELINGS, **cfg.get("feelings", {})}[strength(unit)]
     if unit["type"] == "speech":
         return cfg.get("speakers", {}).get(unit["speaker"], cfg["narration"])
     if unit["type"] == "verse":
@@ -257,7 +256,7 @@ def in_both_strengths(script, wanted):
     """Only the moving passages of the wanted paragraphs, once in each strength, so that the user can compare."""
     out = []
     for p in script["paragraphs"]:
-        if str(p["id"]) not in wanted or not any(x.get("feeling") for x in p["parts"]):
+        if str(p["id"]) not in wanted or not any(x.get("feeling") and x["type"] in CHARACTER for x in p["parts"]):
             continue
         for s in STRENGTHS:
             parts = [{**x, "feeling": {**x["feeling"], "strength": s}} if x.get("feeling") else x for x in p["parts"]]

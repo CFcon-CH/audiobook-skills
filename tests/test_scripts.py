@@ -630,13 +630,25 @@ class MovingPassages(unittest.TestCase):
                                 "[calm] Éna wept and called: [crying] “O my child!” [calm] No one answered."])
 
     def test_directions_by_strength_and_teller(self):
-        self.assertEqual(self.texts(feeling("narration", "She wept.", "moving")),
-                         ["[soft, slow, tender, moved, sorrowful, storytelling] She wept."])
+        self.assertEqual(self.texts(feeling("speech", "“O night!”", "moving")),
+                         ["[soft, slow, tender, moved, sorrowful] “O night!”"])
         self.assertEqual(self.texts(feeling("verse", "O night,", "moving"), feeling("verse", "O star.", "heartrending"),
                                     feelings={"moving": "tender", "heartrending": "broken"}),
                          ["[tender] O night, [broken] O star."])
         self.assertEqual(self.texts(feeling("speech", "“O night,", "moving"), feeling("speech", "O star.”", "moving"),
                                     feelings={"moving": "tender"}), ["[tender] “O night, O star.”"])
+
+    def test_the_narrator_stays_calm(self):
+        # marked in an older script, with or without a choice
+        for chosen in ("heartrending", ""):
+            wept = feeling("narration", "She wept bitterly.", chosen)
+            self.assertEqual(self.texts(wept, feeling("speech", "“O night!”", "moving"), feelings={"moving": "tender"}),
+                             ["[calm] She wept bitterly. [tender] “O night!”"])
+            self.assertEqual(jobs.undecided({"paragraphs": [{"id": "1", "parts": [wept]}]}), [])
+        s = copy.deepcopy(EXAMPLE)
+        part = next(x for p in s["paragraphs"] for x in p["parts"] if x["type"] == "narration")
+        part["feeling"] = {"suggested": "moving", "why": "she weeps", "strength": "moving"}
+        self.assertIn("the narrator stays calm", " ".join(reading.check(s, SOURCE)[0]))
 
     def test_calm_choice_changes_nothing(self):
         plain = {"type": "speech", "speaker": None, "text": "“O night!”"}
@@ -686,7 +698,7 @@ class MovingPassages(unittest.TestCase):
         del s["feelings_checked"]
         self.assertIn("not searched", reading.check(s, SOURCE)[0][0])
         s["feelings_checked"] = True
-        part = s["paragraphs"][4]["parts"][0]
+        part = next(x for p in s["paragraphs"] for x in p["parts"] if x["type"] == "speech")
         part["feeling"] = {"suggested": "moving", "why": "he understands", "strength": ""}
         errors, notes = reading.check(s, SOURCE)
         self.assertEqual((errors, len(notes)), ([], 1))
@@ -694,7 +706,7 @@ class MovingPassages(unittest.TestCase):
         part["feeling"] = {"suggested": "loud", "strength": "loud"}
         self.assertEqual(len(reading.check(s, SOURCE)[0]), 2)
         for p in s["paragraphs"]:
-            p["parts"][0]["feeling"] = {"suggested": "moving", "why": "x", "strength": "moving"}
+            p["parts"][0].update(type="speech", feeling={"suggested": "moving", "why": "x", "strength": "moving"})
         self.assertIn("nothing does", reading.check(s, SOURCE)[1][0])
 
 

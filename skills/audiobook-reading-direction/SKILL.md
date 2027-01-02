@@ -73,7 +73,8 @@ This step is not optional. A lament read in the calm base tone leaves the listen
 - **Laments, pleas and fear of death** in direct speech
 - **Verse that mourns** and love songs
 - **Words of comfort** and counsel given out of love
-- **Narrated sentences** in which someone weeps, grieves or says farewell
+
+**Only the character is moved, never the narrator.** The feeling belongs to what a character really says, prays, recites or sings. The narrator tells everything in the usual calm voice, also "then she wept bitterly", and also right before, between and after the words of the character. A narrator who sounds miserable takes away the effect of the speech. A listener told us so after hearing both. The same holds when a character tells a long story in the first person: the report stays calm, and only what is spoken or sung inside it is marked.
 
 Reports, descriptions, quarrels, mockery and teachings without suffering don't belong here, even if they hold an "O".
 
@@ -84,7 +85,7 @@ Reports, descriptions, quarrels, mockery and teachings without suffering don't b
 | `moving` | Comfort, wise counsel, tenderness | Soft and touched, the voice stays close to its usual pitch |
 | `heartrending` | Lament, fear of death, grief, also quiet grief, mourning verse, love songs | Close to tears, the voice rises |
 
-**Mark them in the script.** Give each passage a part of its own and split a narration part if only one of its sentences is meant:
+**Mark them in the script.** Give each passage a part of its own. It is always `speech` or `verse`. If a speech holds a calm report and one cry, split it, so that only the cry is marked:
 
 ```json
 {"type": "speech", "speaker": "Mara", "text": "\"O my child, do not leave me!\"",

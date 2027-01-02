@@ -55,7 +55,7 @@ A direction is a short list of attitudes for the model, such as `calm, warm, sto
 
 `voice_id`, `model` and `settings` are written into every job, because a sentence recorded with another voice is another recording. Use the names and values of your provider. `paragraphs` overrides the narrator for single paragraphs. Look up the current price of your provider. The one above is only an example.
 
-**Moving passages** bring their own directions. The reading script marks them under `feeling`, and the user has chosen a strength for each. `moving` and `heartrending` have starting values in the script. Replace them with `"feelings": {"moving": "...", "heartrending": "..."}`, and the ones for narrated sentences with `"moving narration"` and `"heartrending narration"`. A single passage can have its own words in `feeling.direction`, for example `crying, heartbroken, trembling voice` for speech under tears or `slow, tender, loving, deeply moved, warm` for comfort. `references/model-behaviour.md` says what was tried.
+**Moving passages** bring their own directions. The reading script marks them under `feeling`, and the user has chosen a strength for each. `moving` and `heartrending` have starting values in the script. Replace them with `"feelings": {"moving": "...", "heartrending": "..."}`. They hold for speech and verse only. The narrator keeps the usual direction, without `sad`, `hushed`, `moved` or `slow`, and if an older script marks a narrated sentence, it is read calmly. A single passage can have its own words in `feeling.direction`, for example `crying, heartbroken, trembling voice` for speech under tears or `slow, tender, loving, deeply moved, warm` for comfort. `references/model-behaviour.md` says what was tried.
 
 ### 4. Build the jobs
 
@@ -75,7 +75,7 @@ python scripts/build_jobs.py story.json --config voice.json --names names.csv --
 
 Put the old reading, `moving` and `heartrending` one after the other into one file per passage, with a few seconds of what comes before. An approved take of the sample can be used again with `--previous`.
 
-Each moving passage gets a job of its own, together with the narrated sentence before and after it. Those stay calm, and the direction changes right before the words it is for. Record such a job in one go and cut only in its outer pauses, from about 0.4 s. Keep a whole song or poem in one job. Up to about 1,100 characters went well.
+Each moving passage gets a job of its own, together with the narrated sentence before and after it. Those keep the narrator's usual direction, and it changes right before the words of the character. Record such a job in one go and cut only in its outer pauses, from about 0.4 s. Keep a whole song or poem in one job. Up to about 1,100 characters went well.
 
 Before you send anything, go through `jobs.json` and compare it with the notes. For stressed words and traps in `watch`, adjust the `text` of the piece by hand where the model needs help.
 

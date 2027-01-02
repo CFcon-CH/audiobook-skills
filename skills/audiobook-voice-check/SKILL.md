@@ -190,7 +190,7 @@ Laments, pleas, prayers and words of comfort are marked under `feeling` in the r
 - **Wording first.** A voice close to tears blurs endings and small words. Compare each of these passages with the text, also if the rest of the chapter was clean.
 - **Expect hints that are intended.** In our recordings a heartrending passage was about 2 semitones higher than the calm reading, in one case more than 5. So `pitch jump` is no fault there. A moving passage may be about 1.5 dB quieter.
 - **No difference at all is a finding too.** If a heartrending passage has the same pitch and sound as the sentences around it, the direction probably didn't take effect. Record it again.
-- **Check the way back.** The sentence after the passage has to be calm again.
+- **Check the narrator.** The sentences before, between and after the words of the character have to sound as calm as the rest of the book, also where they tell of tears. If the narrator joins in the lament, record the passage again with the usual direction there.
 - **Match the level** to the surroundings before the passage goes into its place.
 - **Let the user compare.** If there is an earlier reading, put old and new one after the other into one file, with a few seconds of what comes before. Say that you have measured and not heard it.
 
